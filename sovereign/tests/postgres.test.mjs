@@ -45,13 +45,12 @@ test('postgres migrations apply, roll back with a guard and re-apply', { skip },
 });
 
 test('concurrent migrations serialise through the shared advisory lock', { skip }, async t => {
-  const client = await connect(url);
-  const second = await connect(url);
-  t.after(() => Promise.all([client.end(), second.end()]));
-  await reset(client);
-  const results = await Promise.all([migrate(client), migrate(second), migrate(client)]);
-  assert.deepEqual([...results[0], ...results[1], ...results[2]].sort(), [...ALL].sort(), 'each migration is applied exactly once');
-  assert.deepEqual(await appliedMigrations(client), ALL);
+  const clients = await Promise.all([connect(url), connect(url), connect(url)]);
+  t.after(() => Promise.all(clients.map(c => c.end())));
+  await reset(clients[0]);
+  const results = await Promise.all(clients.map(c => migrate(c)));
+  assert.deepEqual(results.flat().sort(), [...ALL].sort(), 'each migration is applied exactly once');
+  assert.deepEqual(await appliedMigrations(clients[0]), ALL);
 });
 
 test('control state mirrors into postgres with content-level verification', { skip }, async t => {
@@ -157,13 +156,13 @@ test('the source snapshot is one consistent SQLite read transaction', { skip }, 
 
 test('concurrent syncs serialise through the advisory lock and stay consistent', { skip }, async t => {
   const client = await connect(url);
-  const second = await connect(url);
-  t.after(() => Promise.all([client.end(), second.end()]));
+  const [second, third] = await Promise.all([connect(url), connect(url)]);
+  t.after(() => Promise.all([client.end(), second.end(), third.end()]));
   await reset(client);
   await migrate(client);
   const { c, sqlite } = controlFixture(t);
   for (let i = 0; i < 3; i++) c.create(spec('p' + i));
-  const results = await Promise.all([syncControl(client, sqlite), syncControl(second, sqlite), syncControl(client, sqlite)]);
+  const results = await Promise.all([syncControl(client, sqlite), syncControl(second, sqlite), syncControl(third, sqlite)]);
   for (const r of results) assert.equal(r.counts.audit.mirror, c.audit().length);
   const { rows } = await client.query('SELECT count(*)::int AS n FROM sovereign_tasks');
   assert.equal(rows[0].n, 3);
