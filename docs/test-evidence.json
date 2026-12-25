@@ -1,0 +1,21 @@
+{
+  "schema": "hackasandbox.test-evidence.v1",
+  "generatedAt": "2026-12-25T21:37:49.416Z",
+  "node": "v24.24.0",
+  "command": "node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs",
+  "portal": {
+    "tests": 58,
+    "pass": 58,
+    "fail": 0
+  },
+  "sovereign": {
+    "tests": 51,
+    "pass": 51,
+    "fail": 0
+  },
+  "total": {
+    "tests": 109,
+    "pass": 109,
+    "fail": 0
+  }
+}

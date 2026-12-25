@@ -116,7 +116,7 @@ No SNARK/STARK proof is generated. A future proving adapter must identify an exa
 
 Run under a supervised local service for restart, with a private durable volume. Back up the SQLite database with a consistent SQLite backup procedure and back up the signing key separately with restricted access. Test restore before relying on the service. Signing key rotation, multi-user authentication, encrypted artifact storage, PostgreSQL migration, monitoring, TLS ingress and disaster recovery remain qualification work. Do not run multiple service replicas against this SQLite file. Coordinate one service process per signing directory.
 
-27 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles and the OpenCode transport fixture. Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate.
+51 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles, the OpenCode transport fixture, key rotation and revocation, signed audit checkpoints, backup and restore, orphan container reconciliation and scoped project tokens. Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when these counts or the README counts disagree with the measured run.
 
 ## Integration sequence
 
@@ -165,3 +165,25 @@ See `AUDIT.md` for exact checks and remaining qualification gaps. Legacy full-re
 ## Builder and verification release
 
 The independent `/builder` studio, workspace persistence, local-model chat and reviewed file proposals are implemented. Optional local payment verification is implemented without settlement. See root `RELEASE.md` for setup and the exact capabilities; upstream services and model/runtime qualification remain separate.
+
+## RC1 hardening: identity scopes, key rotation, checkpoints, backup and orphan reaping
+
+`server.mjs` accepts an optional `tokens` array beside the installation `operatorToken` and `workerToken`. Each extra token names a role, explicit scopes (`read`, `write`, `approve`, `export`, `worker`) and optionally the projects it may touch. A project-scoped token can create and read only its own projects' tasks and cannot use installation routes such as `/v1/workspaces`; an unscoped operator token keeps installation-wide access. Tokens shorter than 32 characters, duplicate tokens and unknown scopes are rejected at startup. This is scoped local authorization, not OIDC or tenant isolation.
+
+Receipts now carry the `keyId` of the signing key. The trust registry (`keys.json` in the data directory) lists every key with `active`, `retired` or `revoked` status, and a key id must equal the SHA-256 fingerprint of its public key. `control.rotateKey()` archives the old private key, registers a new active key and retires the old one; receipts from a retired key still verify, and `control.revokeKey(keyId)` makes verification fail for that key. The active key cannot be revoked until a new key is rotated in. `sovereign/verify.mjs` accepts a PEM public key or a registry JSON file. `verifyReceipt(receipt, registry)` fails closed for unknown, mismatched or revoked keys.
+
+`control.checkpoint()` signs the current audit head (`seq`, `hash`, `at`, `keyId`); `control.verifyCheckpoint(checkpoint, registry)` re-computes the whole audit chain and rejects a rewritten chain, an altered checkpoint, an unknown or revoked key and a checkpoint ahead of the chain. Store checkpoints outside the host to detect a full local rewrite. Routes: GET `/v1/keys`, POST `/v1/keys/rotate`, POST `/v1/keys/revoke`, GET `/v1/audit/checkpoint`, POST `/v1/audit/verify`.
+
+Backup and restore use SQLite `VACUUM INTO` and a signed manifest:
+
+```sh
+node sovereign/backup.mjs backup sovereign/data /private/backups/sovereign-$(date +%F).sqlite
+node sovereign/backup.mjs verify /private/backups/sovereign-$(date +%F).sqlite.manifest.json
+node sovereign/backup.mjs restore /private/backups/sovereign-$(date +%F).sqlite.manifest.json sovereign/data --force
+```
+
+A backup holds the database, the signing key and the trust registry, so protect it like the data directory. Restore verifies every file digest and the manifest signature, replaces stale WAL/SHM files, then checks database integrity and that the restored audit head equals the manifest. Restoring over an existing database needs `--force`.
+
+Worker containers are labelled `hackasandbox.owner=sovereign-os`, `hackasandbox.task` and `hackasandbox.worker`. At start-up and after a failed attempt, the worker removes containers carrying the owner label that are older than the 120-minute orphan grace period (task budgets cap at 60 minutes), covering a worker killed before its own cleanup. This is host-side reconciliation, not a qualification of live Docker isolation.
+
+RC1 also renames the package to `hackasandbox-sovereign-os` version `5.0.0-rc.1`, adds `npm test`, `npm run test:portal`, `npm run test:sovereign`, `npm run typecheck` and `npm run test:evidence`, and records measured counts in `docs/test-evidence.json`. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when the README, this file or `docs/wiki/AUDIT.md` disagree with the measured counts.

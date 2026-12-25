@@ -54,3 +54,46 @@ The release adds original builder UI code, versioned workspace storage, bounded 
 ## Provenance and ASVS follow-up
 
 See [the versioned ASVS 5.0.0 gap map](../docs/wiki/AUDIT.md). The current expanded suite has 100 JS/TS tests, including 42 Sovereign tests. Vendor checks now bind retained license/source bytes to reviewed upstream commits and fail CI on unrecorded additions. This is scoped inventory coverage, not a complete licensing clearance. The Jolt adapter stores opaque bytes only; no prover/verifier, PQC or containment proof is integrated.
+
+## Ultimate 5.0 MAX RC1 — reproduced and fixed (26 December 2026)
+
+Environment: Node v24.24.0, pnpm 11.25.0, Linux x86_64, no Docker, no GPU or model weights. Every check below was run on this revision; none of it is a live container, cluster or model qualification.
+
+### Reproduced before changing code
+
+| Check | Result on `main` at 7986e62 |
+|---|---|
+| `node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs` | 100 tests, 100 passed, 0 failed |
+| `tsc --noEmit` | passed |
+| `eslint sovereign --max-warnings 0` | passed, zero problems |
+| `eslint .` (full repository) | 82 errors, 22 warnings (75 `no-explicit-any`, 21 `no-unused-vars`, 6 React hook rules, 1 `prefer-const`) |
+| `npm run build` | passed |
+| `node scripts/build-pages.mjs` and `check-pages.mjs` | 8 routes built and verified |
+| `python3 -m unittest discover -s hacksandbox/tests` | 14 tests, 13 passed, 1 Docker-dependent test skipped |
+| `package.json` identity | `site-creator-vinext-starter` 0.1.0, no `test` script |
+| `sovereign/README.md` test count | stated 27 Sovereign tests against 42 measured |
+| `docs/wiki/AUDIT.md` | stated 100/42/58, consistent with the run |
+
+### Fixed in RC1
+
+- Scoped identities and project authorization: optional `tokens` on the server with roles, explicit scopes and project lists; project-scoped tokens are confined to task, status, audit and key routes; unknown scopes, duplicate or short tokens and worker tokens with project lists are rejected at startup.
+- Signing-key rotation and revocation: receipts carry `keyId`; a `keys.json` trust registry records `active`, `retired` and `revoked` keys and validates each key against its fingerprint; `verifyReceipt`, evidence export and `sovereign/verify.mjs` all accept the registry and fail closed for unknown or revoked keys.
+- Audit anchoring: `control.checkpoint()` signs the audit head and `control.verifyCheckpoint()` recomputes the full chain, rejecting a rewritten chain, an altered checkpoint or an untrusted key.
+- Backup and restore: `sovereign/backup.mjs` writes a consistent `VACUUM INTO` snapshot with the signing key and trust registry plus a signed manifest; restore verifies digests and signature, clears stale WAL/SHM files, checks integrity and the audit head, and requires `--force` to replace a live database.
+- Worker crash reconciliation: containers carry owner, task and worker labels; the worker removes owner-labelled containers older than the 120-minute grace period at start-up and after a failed attempt.
+- Metadata and documentation: package renamed to `hackasandbox-sovereign-os` 5.0.0-rc.1 with `test`, `test:portal`, `test:sovereign`, `typecheck` and `test:evidence` scripts; `docs/test-evidence.json` records measured counts and `scripts/test-evidence.mjs --check` fails when README, `sovereign/README.md` or `docs/wiki/AUDIT.md` disagree.
+- Nine new Sovereign tests cover rotation, revocation, registry tampering, checkpoint tampering, backup/restore round-trip and tamper rejection, orphan reconciliation and scoped-token authorization.
+
+### Still unqualified after RC1
+
+| Finding | Status |
+|---|---|
+| Live container isolation | Not run: no Docker or rootless daemon in the validation environment. Needs an operator host with rootless Docker and a digest-pinned image. |
+| Offline private model inference | Not run: no GGUF weights, GPU or OpenCode server available. |
+| OIDC and multi-tenant isolation | Not implemented: RC1 adds scoped local tokens only. |
+| PostgreSQL production backend | Not implemented: single-process SQLite remains. |
+| Kubernetes execution and lifecycle | Not implemented. |
+| Artifact storage encryption | Not implemented. |
+| Legacy full-repository lint | Not fixed: 82 errors and 22 warnings remain; the Sovereign lint gate stays at zero. |
+| Browser/device QA | Not added: no Firefox or WebKit run in this environment. |
+| zkVM proof, MeTaBoss and MetaPen upstream integration | Not implemented. |

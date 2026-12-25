@@ -11,9 +11,24 @@ import {Workspaces,templates,specialists} from './workspaces.mjs';
 import {PaymentVerification} from './verification.mjs';
 import {PrivateInference} from './inference.mjs';
 import { reviewSource } from './security.mjs';
-export function server(control, { operatorToken, workerToken, webllmAssets = null, webllmConfig = null, inference = new PrivateInference(), paymentVerification = new PaymentVerification() }) {
+const SCOPES=['read','write','approve','export','worker'];
+export function server(control, { operatorToken, workerToken, tokens = [], webllmAssets = null, webllmConfig = null, inference = new PrivateInference(), paymentVerification = new PaymentVerification() }) {
   if (![operatorToken,workerToken].every(t=>typeof t==='string'&&t.length>=32)||operatorToken===workerToken) throw Error('Distinct operator and worker tokens of at least 32 characters required');
   const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
+  // Installation tokens are unscoped. Extra tokens carry explicit scopes and may be bound to one or more projects.
+  const principals=[];
+  const addPrincipal=p=>{if(typeof p.token!=='string'||p.token.length<32)throw Error('Every token must be at least 32 characters');if(principals.some(x=>x.token===p.token))throw Error('Tokens must be distinct');principals.push({...p,scopes:new Set(p.scopes)});};
+  addPrincipal({id:'operator',token:operatorToken,role:'operator',projects:null,scopes:['read','write','approve','export']});
+  addPrincipal({id:'worker',token:workerToken,role:'worker',projects:null,scopes:['worker']});
+  for(const t of tokens){
+    if(!t||!['operator','worker'].includes(t.role))throw Error('Scoped token role must be operator or worker');
+    if(!Array.isArray(t.scopes)||t.scopes.length===0||!t.scopes.every(x=>SCOPES.includes(x)))throw Error('Scoped token requires known scopes');
+    if(t.role==='worker'&&(t.scopes.length!==1||t.scopes[0]!=='worker'||t.projects!=null))throw Error('Worker tokens carry only the worker scope and no project list');
+    if(t.role==='operator'&&t.scopes.includes('worker'))throw Error('Operator tokens cannot carry the worker scope');
+    const projects=t.projects==null?null:t.projects;
+    if(projects!==null&&(!Array.isArray(projects)||projects.length===0||!projects.every(x=>typeof x==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(x))))throw Error('Project scope must list project names');
+    addPrincipal({id:String(t.id??('scoped-'+principals.length)),token:t.token,role:t.role,projects,scopes:t.scopes});
+  }
   const business=new BusinessLedger(control),workspaces=new Workspaces(control);
   const previews=new Map();
   const html=readFileSync(new URL('./console.html',import.meta.url));
@@ -34,9 +49,15 @@ export function server(control, { operatorToken, workerToken, webllmAssets = nul
       if(req.method==='GET'&&path==='/webllm.mjs')return send(200,readFileSync(new URL('./webllm.mjs',import.meta.url)),'text/javascript');
       if(req.method==='GET'&&path==='/console.mjs')return send(200,readFileSync(new URL('./console.mjs',import.meta.url)),'text/javascript');
       const auth=req.headers.authorization??'';
-      const role=equal(auth,'Bearer '+operatorToken)?'operator':equal(auth,'Bearer '+workerToken)?'worker':null;
-      if(!role)throw new Fault(401,'Authentication required');
+      const principal=principals.find(p=>equal(auth,'Bearer '+p.token));
+      if(!principal)throw new Fault(401,'Authentication required');
+      const role=principal.role;
       const isWorker=path.startsWith('/v1/worker/');if((role==='worker')!==isWorker)throw new Fault(403,'Role is not permitted');
+      const scopeFor=(method,p)=>p.startsWith('/v1/worker/')?'worker':method==='GET'?'read':p.endsWith('/approve')||p==='/v1/keys/rotate'||p==='/v1/keys/revoke'?'approve':p.endsWith('/export')?'export':'write';
+      if(!principal.scopes.has(scopeFor(req.method,path)))throw new Fault(403,'Token scope is not permitted for this route');
+      if(principal.projects&&!/^\/v1\/(status|tasks|audit|keys)(\/|$)/.test(path))throw new Fault(403,'Project-scoped tokens cannot use this route');
+      const projectAllowed=project=>!principal.projects||principal.projects.includes(project);
+      const guardTask=id=>{const task=control.get(id);if(!projectAllowed(task.spec.project))throw new Fault(403,'Project is not permitted for this token');return task;};
       let input={};
       if(req.method==='POST') {
         if(req.headers['content-type']?.split(';')[0]!=='application/json')throw new Fault(415,'JSON required');
@@ -44,7 +65,7 @@ export function server(control, { operatorToken, workerToken, webllmAssets = nul
         try{input=JSON.parse(Buffer.concat(chunks));}catch{throw new Fault(400,'Invalid JSON');}
         if(!input||typeof input!=='object'||Array.isArray(input))throw new Fault(400,'JSON object required');
       }
-      if(req.method==='GET'&&path==='/v1/status')return send(200,{name:'HackaSandbox Sovereign OS',brand:'CodesByFebin',execution:'offline_worker_available; operator_configuration_required',inference:inference.configured?'local_endpoint_configured; live_model_unverified':'not_configured',localModels:inference.models,zkProof:'not_connected',integrations:{opencode:'adapter_contract',metabos:'local_invoice_stock_ledger; upstream_not_connected',metapen:'local_source_review; upstream_not_connected',webllm:webllmAssets&&webllmConfig?'local_assets_configured; device_unverified':'assets_not_configured'},webllmConfig,tasks:control.list(),publicKey:control.publicKey});
+      if(req.method==='GET'&&path==='/v1/status')return send(200,{name:'HackaSandbox Sovereign OS',brand:'CodesByFebin',execution:'offline_worker_available; operator_configuration_required',inference:inference.configured?'local_endpoint_configured; live_model_unverified':'not_configured',localModels:inference.models,zkProof:'not_connected',integrations:{opencode:'adapter_contract',metabos:'local_invoice_stock_ledger; upstream_not_connected',metapen:'local_source_review; upstream_not_connected',webllm:webllmAssets&&webllmConfig?'local_assets_configured; device_unverified':'assets_not_configured'},webllmConfig,tasks:control.list().filter(t=>projectAllowed(t.spec.project)),publicKey:control.publicKey,keyId:control.keyId,trust:control.registry().keys.map(k=>({keyId:k.keyId,publicKey:k.publicKey,status:k.status}))});
       if(req.method==='GET'&&path==='/v1/integrations')return send(200,{builder:{status:'implemented',route:'/builder'},localInference:{configured:inference.configured,models:inference.models,assurance:'configuration_only; model_not_probed'},browserInference:{configured:Boolean(webllmAssets&&webllmConfig),assurance:'device_unverified'},paymentVerification:{configured:paymentVerification.configured,networks:paymentVerification.networks,settlementEnabled:false},security:{sourceReview:'implemented',remoteScans:'not_connected'},evidence:{signedManifests:true,artifactByteVerification:true,zkProof:'not_generated'}});
       if(req.method==='POST'&&path==='/v1/payments/verify')return send(200,await paymentVerification.verify(input));
       if(req.method==='GET'&&path==='/v1/workspaces')return send(200,{workspaces:workspaces.list(),templates:templates.map(({id,name,description})=>({id,name,description})),specialists:Object.keys(specialists),models:inference.models});
@@ -59,10 +80,16 @@ export function server(control, { operatorToken, workerToken, webllmAssets = nul
       const invoice=path.match(/^\/v1\/business\/invoices\/([0-9a-f-]{36})\/(approve|commit|reset-approval)$/);
       if(invoice&&req.method==='POST'){const [,id,action]=invoice;return send(200,action==='approve'?business.approve(id,input):action==='commit'?business.commit(id,input):business.resetApproval(id));}
       if(req.method==='GET'&&path==='/v1/audit')return send(200,control.audit());
-      if(req.method==='POST'&&path==='/v1/tasks')return send(201,control.create(input));
+      if(req.method==='GET'&&path==='/v1/audit/checkpoint')return send(200,control.checkpoint());
+      if(req.method==='POST'&&path==='/v1/audit/verify')return send(200,control.verifyCheckpoint(input));
+      if(req.method==='GET'&&path==='/v1/keys')return send(200,{keyId:control.keyId,publicKey:control.publicKey,registry:control.registry()});
+      if(req.method==='POST'&&path==='/v1/keys/rotate')return send(200,control.rotateKey(input));
+      if(req.method==='POST'&&path==='/v1/keys/revoke')return send(200,control.revokeKey(input.keyId,input));
+      if(req.method==='POST'&&path==='/v1/tasks'){if(!projectAllowed(input.project))throw new Fault(403,'Project is not permitted for this token');return send(201,control.create(input));}
       if(req.method==='POST'&&path==='/v1/worker/claim')return send(200,control.claim(input.modules,input.modes));
       const m=path.match(/^\/v1\/(worker\/)?tasks\/([0-9a-f-]{36})(?:\/(heartbeat|finish|approve|export|cancel|artifacts))?$/);
       if(m){const [,worker,id,action]=m;
+        if(!worker)guardTask(id);
         if(!worker&&action==='artifacts'&&req.method==='GET')return send(200,control.artifacts(id));
         if(!worker&&!action&&req.method==='GET')return send(200,control.get(id));
         if(req.method==='POST'){
