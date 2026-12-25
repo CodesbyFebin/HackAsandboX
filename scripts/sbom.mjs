@@ -1,156 +1,192 @@
 #!/usr/bin/env node
-// Builds a CycloneDX 1.5 software bill of materials from pnpm-lock.yaml, with the dependency graph
-// parsed from the lockfile snapshots. Parsing fails closed: an entry it cannot read is an error, never a silent gap.
-// --check regenerates the BOM in memory and fails when docs/sbom.cdx.json is stale.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// Deterministic source-distribution BOM, validated offline against pinned CycloneDX 1.5 schemas.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { parse } from 'yaml';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
+import { checkManifest } from './vendor-manifest.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const lockPath = join(root, 'pnpm-lock.yaml');
-const outPath = join(root, 'docs', 'sbom.cdx.json');
-
-function section(text, name) {
-  const marker = '\n' + name + ':\n';
-  const start = text.indexOf(marker);
-  if (start === -1) throw Error(`pnpm-lock.yaml has no ${name} section`);
-  const rest = text.slice(start + marker.length);
-  const end = rest.search(/\n[a-z][a-zA-Z]*:/);
-  return end === -1 ? rest : rest.slice(0, end);
-}
-
-function blocks(text) {
-  return text.split(/\n(?= {2}\S)/).map(b => b.replace(/^\n+/, '')).filter(Boolean);
-}
-
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const file = p => readFileSync(join(root, p));
+const json = p => JSON.parse(file(p));
+const schemaRoot = 'vendor/cyclonedx-1.5/';
+// Draft-07 format assertions apply to the standard formats Ajv supports. The two
+// internationalized optional formats are not used by this generated BOM except
+// ASCII VCS URLs, which are validated as URI references.
+const ajv = new Ajv({ strict: false, allErrors: true, formats: {'idn-email':true} });
+addFormats(ajv);
+ajv.addFormat('iri-reference',ajv.formats['uri-reference']);
+for (const name of ['spdx.schema.json','jsf-0.82.schema.json']) ajv.addSchema(json(schemaRoot + name));
+const official = ajv.compile(json(schemaRoot + 'bom-1.5.schema.json'));
+const lock = raw => {
+  const data = parse(raw, { uniqueKeys: true });
+  if (!data || !data.packages || !data.snapshots || !data.importers?.['.']) throw Error('Incomplete pnpm lockfile');
+  return data;
+};
 function splitKey(key) {
-  const base = key.split('(')[0];
-  const at = base.lastIndexOf('@');
-  if (at <= 0) throw Error('Unreadable lockfile key: ' + key);
+  const base = key.split('(')[0], at = base.lastIndexOf('@');
+  if (at <= 0 || !base.slice(at + 1)) throw Error('Unreadable lockfile key: ' + key);
   return { name: base.slice(0, at), version: base.slice(at + 1) };
 }
-
 export function purlOf(name, version) {
-  const encoded = name.startsWith('@') ? '%40' + name.slice(1).replace('/', '%2F') : encodeURIComponent(name);
-  return `pkg:npm/${encoded}@${version}`;
+  return 'pkg:npm/' + name.split('/').map(encodeURIComponent).join('/') + '@' + encodeURIComponent(version);
 }
-
 export function parseLockfile(text) {
-  const packages = [];
-  for (const block of blocks(section(text, 'packages'))) {
-    const header = /^ {2}'?([^'\n]+?)'?:\s*$/m.exec(block.split('\n')[0]);
-    if (!header) throw Error('Unreadable lockfile entry: ' + block.split('\n')[0].trim());
-    const integrity = /resolution: \{integrity: (sha\d+)-([A-Za-z0-9+/=]+)\}/.exec(block);
-    if (!integrity) throw Error('Lockfile entry has no integrity hash: ' + header[1]);
-    packages.push({ ...splitKey(header[1]), alg: integrity[1], integrity: integrity[2] });
-  }
-  if (!packages.length) throw Error('No packages were parsed from the lockfile');
-  return packages;
+  return Object.entries(lock(text).packages).map(([key, entry]) => {
+    const match = /^(sha(?:256|384|512))-([A-Za-z0-9+/=]+)$/.exec(entry?.resolution?.integrity ?? '');
+    if (!match) throw Error('Lockfile entry has no integrity hash: ' + key);
+    return { ...splitKey(key), alg: match[1], integrity: match[2] };
+  });
 }
-
+function depKey(name, version) {
+  if (typeof version !== 'string') throw Error('Unreadable dependency version: ' + name);
+  if (version.startsWith('npm:')) return splitKey(version.slice(4));
+  return splitKey(name + '@' + version);
+}
 export function parseSnapshots(text) {
   const edges = new Map();
-  for (const block of blocks(section(text, 'snapshots'))) {
-    const lines = block.split('\n');
-    const header = /^ {2}'?([^'\n]+?)'?:\s*(\{\})?\s*$/.exec(lines[0]);
-    if (!header) throw Error('Unreadable lockfile snapshot: ' + lines[0].trim());
-    const key = splitKey(header[1]);
-    const deps = [];
-    let inside = false;
-    for (const line of lines.slice(1)) {
-      if (/^ {4}dependencies:$/.test(line)) { inside = true; continue; }
-      if (inside && /^ {6}\S/.test(line)) {
-        const match = /^ {6}'?([^':]+?)'?: (.+)$/.exec(line);
-        if (!match) throw Error('Unreadable snapshot dependency: ' + line.trim());
-        deps.push(splitKey(match[1] + '@' + match[2].replace(/\(.*$/, '')));
-      } else if (inside) inside = false;
+  for (const [raw, entry] of Object.entries(lock(text).snapshots)) {
+    const {name,version} = splitKey(raw), key = name + '@' + version;
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw Error('Unreadable lockfile snapshot: ' + raw);
+    // Same package bytes can have several peer contexts. Union all edges, including optional ones.
+    const union = edges.get(key) ?? new Map();
+    for (const group of [entry.dependencies ?? {}, entry.optionalDependencies ?? {}]) {
+      for (const [dep, target] of Object.entries(group)) {
+        const d = depKey(dep,target);
+        union.set(d.name + '@' + d.version,d);
+      }
     }
-    edges.set(key.name + '@' + key.version, deps);
+    edges.set(key,union);
   }
-  return edges;
+  return new Map([...edges].map(([k,v]) => [k,[...v.values()]]));
 }
-
-export function buildBom({ lockfile, packageJson }) {
-  const packages = parseLockfile(lockfile);
-  const edges = parseSnapshots(lockfile);
+const hash = bytes => [{alg:'SHA-256',content:sha256(bytes)}];
+const ref = c => c['bom-ref'];
+const cmp = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+const prop = (name,value) => ({name:'hackasandbox:'+name,value:String(value)});
+function fileComponent(type,name,version,path,extra={}) {
+  return {type,name,version,'bom-ref':'source:'+path,hashes:hash(file(path)),properties:[prop('path',path)],...extra};
+}
+export function repositoryInventory() {
   const components = [];
-  const seen = new Set();
-  for (const pkg of packages) {
-    const key = pkg.name + '@' + pkg.version;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    components.push({
-      type: 'library',
-      name: pkg.name,
-      version: pkg.version,
-      purl: purlOf(pkg.name, pkg.version),
-      hashes: [{ alg: pkg.alg.toUpperCase().replace('SHA', 'SHA-'), content: Buffer.from(pkg.integrity, 'base64').toString('hex') }],
-    });
+  // The distributed Python kit uses only the standard library. The archive is a separate delivered artifact.
+  const kit = json('public/hacksandbox/manifest.json');
+  const archive = 'public/hacksandbox/' + kit.archive;
+  if (sha256(file(archive)) !== kit.sha256) throw Error('Self-host archive digest mismatch');
+  components.push(fileComponent('application','HackaSandbox Python self-host kit',kit.version,archive,{licenses:[{license:{id:'MIT'}}]}));
+  const template = json('hacksandbox/template/package.json');
+  if (Object.keys(template.dependencies ?? {}).length || Object.keys(template.devDependencies ?? {}).length) throw Error('Template has dependencies without a separately inventoried lockfile');
+  components.push(fileComponent('application',template.name,template.version,'public/hacksandbox/template.json'));
+  for (const vendor of checkManifest(root).entries) {
+    for (const f of vendor.files) components.push(fileComponent('file',f.path,vendor.commitSha,f.path,{
+      externalReferences:[{type:'vcs',url:vendor.source+'/blob/'+vendor.commitSha+'/'+f.upstreamPath}],
+      licenses:[{license:{id:vendor.license}}]
+    }));
   }
-  components.sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version));
-  const dependencies = components.map(c => {
-    const deps = edges.get(c.name + '@' + c.version) ?? [];
-    return { ref: c.purl, dependsOn: [...new Set(deps.map(d => purlOf(d.name, d.version)))].sort() };
+  // Retain independent schema copies from RC6C as historical evidence, with their actual bytes.
+  for(const name of ['bom-1.5.schema.json','spdx.schema.json','jsf-0.82.schema.json'])components.push(fileComponent('file','RC6C '+name,'1.5','docs/schema/'+name,{properties:[prop('scope','historical upstream schema snapshot'),prop('path','docs/schema/'+name)]}));
+  const snapshots = new Set();
+  for (const starter of json('public/starter-sources/manifest.json')) {
+    if (!starter.snapshot) continue;
+    const path = 'public' + starter.snapshot;
+    if (!/^public\/starter-workspaces\/[\w.-]+\.json$/.test(path) || snapshots.has(path)) throw Error('Invalid starter snapshot path');
+    snapshots.add(path);
+    if (sha256(file(path)) !== starter.snapshotSha256) throw Error('Starter snapshot digest mismatch: '+path);
+    components.push(fileComponent('application',starter.repo,starter.commit,path,{
+      externalReferences:[{type:'vcs',url:'https://github.com/'+starter.repo+'/tree/'+starter.commit}],
+      properties:[prop('path',path),prop('declared-license',starter.license),prop('scope','source snapshot; dependencies not installed')]
+    }));
+  }
+  if (snapshots.size !== readdirSync(join(root,'public/starter-workspaces')).filter(p=>p.endsWith('.json')).length) throw Error('Uninventoried starter snapshot');
+  const actions = new Map(), images=new Map();
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if(typeof node.image==='string'){
+      const image=node.image;
+      images.set(image,{type:'container',name:image,'bom-ref':'ci-image:'+image,scope:'optional',properties:[prop('scope','CI service declaration only; OS packages and resolved image digest not inventoried')]});
+    }
+    if (typeof node.uses === 'string') {
+      const match = /^([\w.-]+\/[\w./-]+)@([a-f0-9]{40})$/.exec(node.uses);
+      if (!match) throw Error('Unpinned workflow action: '+node.uses);
+      const [,name,version] = match;
+      actions.set(node.uses,{type:'application',name,version,'bom-ref':'action:'+node.uses,scope:'optional',externalReferences:[{type:'vcs',url:'https://github.com/'+name+'/tree/'+version}]});
+    }
+    for (const value of Object.values(node)) visit(value);
+  }
+  for (const path of readdirSync(join(root,'.github/workflows')).sort()) {
+    if (/\.ya?ml$/.test(path)) visit(parse(file('.github/workflows/'+path).toString()));
+  }
+  components.push(...actions.values(),...images.values());
+  return components;
+}
+export function buildBom({lockfile,packageJson,additional=[]}) {
+  const data = lock(lockfile), packages = parseLockfile(lockfile), edges = parseSnapshots(lockfile);
+  const components = packages.map(pkg => {
+    const purl=purlOf(pkg.name,pkg.version);
+    return {type:'library',name:pkg.name,version:pkg.version,'bom-ref':purl,purl,
+      hashes:[{alg:pkg.alg.toUpperCase().replace('SHA','SHA-'),content:Buffer.from(pkg.integrity,'base64').toString('hex')}]};
   });
-  const bom = {
-    bomFormat: 'CycloneDX',
-    specVersion: '1.5',
-    version: 1,
-    metadata: {
-      tools: [{ vendor: 'HackaSandbox', name: 'scripts/sbom.mjs', version: '2' }],
-      component: { type: 'application', name: packageJson.name, version: packageJson.version },
-    },
-    components,
-    dependencies,
-  };
+  components.push(...additional);
+  components.sort((a,b)=>cmp(ref(a),ref(b)));
+  const app={type:'application',name:packageJson.name,version:packageJson.version,'bom-ref':purlOf(packageJson.name,packageJson.version)};
+  const pkgRefs = new Set(components.filter(c=>c.purl).map(c=>c.purl));
+  const importer = data.importers['.'];
+  const direct = [];
+  for (const group of ['dependencies','devDependencies','optionalDependencies']) {
+    for (const [name,entry] of Object.entries(importer[group] ?? {})) {
+      const d=depKey(name,entry.version);
+      const purl=purlOf(d.name,d.version);
+      if (!pkgRefs.has(purl)) throw Error('Direct dependency not inventoried: '+name);
+      direct.push(purl);
+    }
+    if (Object.keys(packageJson[group]??{}).some(n=>!Object.hasOwn(importer[group]??{},n))) throw Error('Package manifest not covered by lockfile: '+group);
+  }
+  const dependencies = [{ref:ref(app),dependsOn:[...new Set([...direct,...additional.map(ref)])].sort(cmp)}];
+  for (const c of components) {
+    const deps = c.purl ? edges.get(c.name+'@'+c.version) : [];
+    if (!deps) throw Error('Missing dependency snapshot: '+c.purl);
+    dependencies.push({ref:ref(c),dependsOn:[...new Set(deps.map(d=>purlOf(d.name,d.version)))].sort(cmp)});
+  }
+  const bom={$schema:'http://cyclonedx.org/schema/bom-1.5.schema.json',bomFormat:'CycloneDX',specVersion:'1.5',version:2,
+    metadata:{tools:[{vendor:'HackaSandbox',name:'scripts/sbom.mjs',version:'3'}],component:app,
+      properties:[prop('scope','source distribution: npm lock, pinned actions, vendor files, Python archive and templates, starter snapshots'),
+        prop('excluded','operator-provided model weights, container/base OS packages, runtime/browser binaries and external services require deployment-specific BOMs')]},
+    components,dependencies};
   validateBom(bom);
   return bom;
 }
-
-// Structural CycloneDX 1.5 checks plus graph consistency; independent of the generator.
 export function validateBom(bom) {
-  const fail = message => { throw Error('Invalid CycloneDX BOM: ' + message); };
-  if (!bom || bom.bomFormat !== 'CycloneDX') fail('bomFormat must be CycloneDX');
-  if (bom.specVersion !== '1.5') fail('specVersion must be 1.5');
-  if (!Number.isInteger(bom.version) || bom.version < 1) fail('version must be a positive integer');
-  if (!bom.metadata?.component?.name || !bom.metadata?.component?.version || bom.metadata.component.type !== 'application') fail('metadata.component is incomplete');
-  if (!Array.isArray(bom.components) || bom.components.length === 0) fail('components must be a non-empty array');
-  const refs = new Set();
+  if (!official(bom)) throw Error('Invalid official CycloneDX 1.5 schema: '+ajv.errorsText(official.errors));
+  if (bom.specVersion !== '1.5') throw Error('Invalid specVersion');
+  const refs = new Set([ref(bom.metadata.component)]);
   for (const c of bom.components) {
-    if (c.type !== 'library' || !c.name || !c.version) fail('component needs type library, name and version');
-    if (!/^pkg:npm\/(%40[^/]+\/[^@]+|[^@]+)@[^@]+$/.test(c.purl ?? '')) fail('bad purl: ' + c.purl);
-    if (refs.has(c.purl)) fail('duplicate purl: ' + c.purl);
-    refs.add(c.purl);
-    if (!Array.isArray(c.hashes) || c.hashes.length === 0) fail('component has no hashes: ' + c.purl);
-    for (const h of c.hashes) {
-      if (!/^SHA-(256|384|512)$/.test(h.alg ?? '')) fail('unsupported hash algorithm: ' + h.alg);
-      const hex = h.alg === 'SHA-512' ? 128 : h.alg === 'SHA-384' ? 96 : 64;
-      if (!new RegExp(`^[0-9a-f]{${hex}}$`).test(h.content ?? '')) fail('hash content is not hex of the right length: ' + c.purl);
+    if (!ref(c) || refs.has(ref(c))) throw Error('duplicate or missing bom-ref: '+ref(c));
+    refs.add(ref(c));
+    if (c.purl && (c.purl !== purlOf(c.name,c.version) || c.purl !== ref(c))) throw Error('bad purl: '+c.purl);
+    for (const h of c.hashes??[]) {
+      const length = {'SHA-256':64,'SHA-384':96,'SHA-512':128}[h.alg];
+      if (!length || !new RegExp('^[a-f0-9]{'+length+'}$').test(h.content)) throw Error('Invalid hash content: '+ref(c));
     }
   }
-  if (!Array.isArray(bom.dependencies) || bom.dependencies.length !== bom.components.length) fail('dependencies must list every component');
+  const seen = new Set();
   for (const d of bom.dependencies) {
-    if (!refs.has(d.ref)) fail('dependency ref is not a component: ' + d.ref);
-    for (const dep of d.dependsOn ?? []) if (!refs.has(dep)) fail('dependsOn ref is not a component: ' + dep);
+    if (!refs.has(d.ref) || seen.has(d.ref)) throw Error('duplicate or unknown dependency ref: '+d.ref);
+    seen.add(d.ref);
+    for (const dep of d.dependsOn??[]) if (!refs.has(dep)) throw Error('dependsOn ref is not a component: '+dep);
   }
+  if (seen.size !== refs.size) throw Error('dependencies must list every component');
   return true;
 }
-
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = new Set(process.argv.slice(2));
-  const bom = buildBom({ lockfile: readFileSync(lockPath, 'utf8'), packageJson: JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) });
-  const serialised = JSON.stringify(bom, null, 2) + '\n';
-  const digest = createHash('sha256').update(serialised).digest('hex');
-  const edges = bom.dependencies.reduce((n, d) => n + d.dependsOn.length, 0);
-  if (args.has('--check')) {
-    const current = existsSync(outPath) ? readFileSync(outPath, 'utf8') : '';
-    if (current !== serialised) { console.error('docs/sbom.cdx.json is stale; run node scripts/sbom.mjs --write'); process.exitCode = 1; }
-    else console.log(`SBOM is current: ${bom.components.length} components, ${edges} dependency edges, sha256 ${digest}`);
-  } else if (args.has('--write')) {
-    writeFileSync(outPath, serialised);
-    console.log(`Wrote docs/sbom.cdx.json: ${bom.components.length} components, ${edges} dependency edges, sha256 ${digest}`);
-  } else {
-    console.log(serialised);
-  }
+  const bom=buildBom({lockfile:file('pnpm-lock.yaml').toString(),packageJson:json('package.json'),additional:repositoryInventory()});
+  const output=JSON.stringify(bom,null,2)+'\n', outPath=join(root,'docs/sbom.cdx.json');
+  if (process.argv.includes('--check')) {
+    if (!existsSync(outPath) || readFileSync(outPath,'utf8')!==output) throw Error('SBOM stale; run node scripts/sbom.mjs --write');
+  } else if (process.argv.includes('--write')) writeFileSync(outPath,output);
+  else console.log(output);
+  console.error('Official CycloneDX 1.5 schema and dependency graph verified:',bom.components.length,'components;',bom.dependencies.reduce((n,d)=>n+d.dependsOn.length,0),'edges; SHA-256',sha256(output));
 }

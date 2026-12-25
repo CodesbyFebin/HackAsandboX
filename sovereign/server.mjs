@@ -89,12 +89,13 @@ export function server(control, { operatorToken, workerToken, tokens = [], webll
       if(req.method==='POST'&&path==='/v1/artifact-keys/rotate'){installationOnly();return send(200,control.rotateArtifactKey());}
       if(req.method==='POST'&&path==='/v1/tasks'){if(!projectAllowed(input.project))throw new Fault(403,'Project is not permitted for this token');return send(201,control.create(input));}
       if(req.method==='POST'&&path==='/v1/worker/claim')return send(200,control.claim(input.modules,input.modes));
-      const m=path.match(/^\/v1\/(worker\/)?tasks\/([0-9a-f-]{36})(?:\/(heartbeat|finish|approve|export|cancel|artifacts))?$/);
+      const m=path.match(/^\/v1\/(worker\/)?tasks\/([0-9a-f-]{36})(?:\/(heartbeat|finish|lease-status|approve|export|cancel|artifacts))?$/);
       if(m){const [,worker,id,action]=m;
         if(!worker)guardTask(id);
         if(!worker&&action==='artifacts'&&req.method==='GET')return send(200,control.artifacts(id));
         if(!worker&&!action&&req.method==='GET')return send(200,control.get(id));
         if(req.method==='POST'){
+          if(worker&&action==='lease-status'){try{control.lease(id,input.lease);return send(200,{active:true});}catch(e){if(e instanceof Fault&&[404,409].includes(e.status))return send(200,{active:false});throw e;}}
           if(worker&&action==='heartbeat')return send(200,control.heartbeat(id,input.lease));
           if(worker&&action==='finish')return send(200,control.finish(id,input.lease,input));
           if(!worker&&action==='cancel')return send(200,control.cancel(id));

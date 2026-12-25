@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { Control, Fault, keyId, verifyReceipt, verifyAuditChain, validateTrustRegistry } from '../core.mjs';
 import { server } from '../server.mjs';
 import { backup, restore, verifyBackup } from '../backup.mjs';
-import { reapOrphanContainers, containerLabels, OWNER_LABEL, ORPHAN_GRACE_MINUTES } from '../worker.mjs';
+import { reapOrphanContainers, containerLabels, OWNER_LABEL } from '../worker.mjs';
 
 const spec = (project = 'demo') => ({ project, repository: 'owner/repo', commit: 'a'.repeat(40), module: 'coding', prompt: 'Fix the test', capabilities: ['read', 'edit', 'test'], network: 'deny', budgetSeconds: 300 });
 function fixture(t) { const dir = mkdtempSync(join(tmpdir(), 'sovereign-')); const c = new Control(dir); t.after(() => { try { c.close(); } catch {} rmSync(dir, { recursive: true, force: true }); }); return { c, dir }; }
@@ -67,7 +67,7 @@ test('signed audit checkpoint detects a rewritten audit chain', t => {
 });
 
 const PASS = 'correct horse battery staple';
-const cleanBackup = (t, target) => t.after(() => { for (const f of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact.key']) rmSync(f, { force: true }); });
+const cleanBackup = (t, target) => t.after(() => { for (const f of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact.key', target + '.artifact-keys.json', target + '.artifact-keys.enc.json']) rmSync(f, { force: true }); });
 
 test('backup and restore round-trips tasks, evidence, signing identity and audit head', t => {
   const { c, dir } = fixture(t);
@@ -76,7 +76,7 @@ test('backup and restore round-trips tasks, evidence, signing identity and audit
   const target = join(dir, '..', 'sovereign-backup-' + Date.now() + '.sqlite');
   cleanBackup(t, target);
   const manifest = backup(dir, target, { passphrase: PASS });
-  assert.equal(manifest.schema, 'hackasandbox.backup.v2');
+  assert.equal(manifest.schema, 'hackasandbox.backup.v3');
   assert.equal(manifest.sealed, true);
   assert.deepEqual(manifest.counts, { tasks: 1, artifacts: 1, audit: 3 });
   assert.equal(manifest.keyId, before.keyId);
@@ -178,7 +178,7 @@ test('restore replaces the destination trust registry and rejects a backup witho
   delete body.signature;
   const stripped = { ...body, files: body.files.filter(f => f.role !== 'trust-registry') };
   writeFileSync(manifestPath, JSON.stringify({ ...stripped, signature: sign(null, Buffer.from(canonical(stripped)), c.key).toString('base64') }));
-  assert.throws(() => restore(manifestPath, destination, { trusted: c.publicKey, passphrase: PASS, force: true }), /no trust registry/);
+  assert.throws(() => restore(manifestPath, destination, { trusted: c.publicKey, passphrase: PASS, force: true }), /trust registry/);
 });
 
 test('restore rejects tampered bytes and requires force to replace a live database', t => {
@@ -215,19 +215,25 @@ test('artifact bytes are encrypted at rest with authenticated encryption', t => 
   assert.throws(() => c.artifacts(task.id), (e) => e instanceof Fault && e.status === 409 && /authenticated decryption/.test(e.message));
 });
 
-test('orphan containers from an interrupted worker are reconciled by label and age', async () => {
-  const calls = [];
-  const fake = async (cmd, args) => { calls.push([cmd, ...args]); return args[0] === 'ps' ? { stdout: 'abc123\ndef456\n' } : { stdout: '' }; };
-  const reaped = await reapOrphanContainers(fake);
-  assert.deepEqual(reaped, ['abc123', 'def456']);
-  assert.deepEqual(calls[0], ['docker', 'ps', '-a', '--quiet', '--filter', 'label=' + OWNER_LABEL, '--filter', 'until=' + ORPHAN_GRACE_MINUTES + 'm']);
-  assert.deepEqual(calls[1], ['docker', 'rm', '-f', 'abc123']);
-  assert.deepEqual(calls[2], ['docker', 'rm', '-f', 'def456']);
-  assert.equal(calls.length, 3);
-  await assert.rejects(() => reapOrphanContainers(fake, { graceMinutes: 5 }), /at least 60 minutes/);
-  await assert.rejects(() => reapOrphanContainers(async () => { throw Error('docker missing'); }), /docker missing/);
-  const labels = containerLabels('task-1', 'worker-1');
-  assert.deepEqual(labels, ['--label', OWNER_LABEL, '--label', 'hackasandbox.task=task-1', '--label', 'hackasandbox.worker=worker-1']);
+test('orphan reconciliation inspects immutable IDs, ownership, age and lease status', async () => {
+  const ids=['a','b','c'].map(c=>c.repeat(64)), task='a'.repeat(8)+'-aaaa-aaaa-aaaa-'+'a'.repeat(12), lease='b'.repeat(8)+'-bbbb-bbbb-bbbb-'+'b'.repeat(12);
+  const calls=[];
+  const fake=async(cmd,args)=>{
+    calls.push([cmd,...args]);
+    if(args[0]==='ps') return {stdout:ids.join('\n')};
+    if(args[0]==='inspect'){
+      const i=ids.indexOf(args[3]);
+      return {stdout:JSON.stringify([{Id:ids[i],Created:new Date(Date.now()-(i===0?3*3600000:0)).toISOString(),Config:{Labels:i===2?{'hackasandbox.owner':'different'}:{'hackasandbox.owner':'sovereign-os',...(i===1?{'hackasandbox.task':task,'hackasandbox.lease':lease}:{})}}}])};
+    }
+    return {stdout:''};
+  };
+  assert.deepEqual(await reapOrphanContainers(fake,{isActive:async()=>true}),[ids[0]]);
+  assert.deepEqual(await reapOrphanContainers(fake,{isActive:async()=>false}),[ids[0],ids[1]]);
+  assert.deepEqual(calls[0],['docker','ps','-a','--no-trunc','--quiet','--filter','label='+OWNER_LABEL]);
+  assert.ok(!calls.some(c=>c[1]==='rm'&&c.at(-1)===ids[2]));
+  await assert.rejects(()=>reapOrphanContainers(fake,{graceMinutes:5}),/at least 60 minutes/);
+  await assert.rejects(()=>reapOrphanContainers(async()=>{throw Error('docker missing');}),/docker missing/);
+  assert.deepEqual(containerLabels(task,'worker-1',lease),['--label',OWNER_LABEL,'--label','hackasandbox.task='+task,'--label','hackasandbox.worker=worker-1','--label','hackasandbox.lease='+lease]);
 });
 
 test('scoped tokens limit roles, scopes and projects over HTTP', async t => {
@@ -616,7 +622,7 @@ test('key files and backups are written with restrictive permissions', t => {
   const target = join(dir, '..', 'sovereign-backup-perm-' + Date.now() + '.sqlite');
   cleanBackup(t, target);
   backup(dir, target, { passphrase: PASS });
-  for (const file of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact-keys.json']) assert.equal(mode(file), 0o600, file);
+  for (const file of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact-keys.enc.json']) assert.equal(mode(file), 0o600, file);
 });
 
 test('revoked, malformed and substituted trust registries fail closed', t => {
@@ -633,4 +639,35 @@ test('revoked, malformed and substituted trust registries fail closed', t => {
   for (const bad of [null, {}, { schema: 'hackasandbox.trust.v1', keys: 'x' }, { schema: 'other', keys: [] }]) assert.throws(() => validateTrustRegistry(bad), /Trust registry/);
   writeFileSync(join(dir, 'keys.json'), JSON.stringify({ schema: 'hackasandbox.trust.v1', keys: [{ keyId: registry.keys[0].keyId, publicKey: registry.keys[0].publicKey, status: 'weird' }] }));
   assert.throws(() => new Control(dir), /invalid key id, public key or status/);
+});
+
+test('v3 backups seal artifact keys, reject missing roles and preserve v2 restore compatibility', async t => {
+  const { c, dir } = fixture(t);
+  const task=evidence(c);
+  const target=join(dir,'backup.sqlite');
+  const manifest=backup(dir,target,{passphrase:PASS});
+  const keyBytes=readFileSync(join(dir,'artifact-keys.json'));
+  const actualKey=JSON.parse(keyBytes).keys[0].key;
+  const artifactSidecar=target+'.artifact-keys.enc.json';
+  assert.equal(JSON.parse(readFileSync(artifactSidecar)).schema,'hackasandbox.sealed.v1');
+  assert.ok(!readFileSync(artifactSidecar,'utf8').includes(actualKey));
+  assert.equal(existsSync(target+'.artifact-keys.json'),false);
+  const {createHash,sign}=await import('node:crypto');
+  const {canonical}=await import('../core.mjs');
+  const {signature,...body}=manifest;
+  assert.ok(signature);
+  const manifestPath=target+'.manifest.json';
+  const writeManifest=body=>writeFileSync(manifestPath,JSON.stringify({...body,signature:sign(null,Buffer.from(canonical(body)),c.key).toString('base64')}));
+  writeManifest({...body,files:body.files.filter(f=>f.role!=='artifact-keys')});
+  assert.throws(()=>verifyBackup(manifestPath,{trusted:c.publicKey}),/must contain/);
+  writeManifest({...body,files:[...body.files,body.files[0]]});
+  assert.throws(()=>verifyBackup(manifestPath,{trusted:c.publicKey}),/duplicate file role/);
+  // Legacy-format fixture is the actual RC2/RC3 sidecar representation; never generate it in production.
+  const legacy=target+'.artifact-keys.json';
+  writeFileSync(legacy,keyBytes,{mode:0o600});
+  writeManifest({...body,schema:'hackasandbox.backup.v2',files:body.files.map(f=>f.role==='artifact-keys'?{role:f.role,name:'backup.sqlite.artifact-keys.json',bytes:keyBytes.length,sha256:createHash('sha256').update(keyBytes).digest('hex')}:f)});
+  const restored=join(dir,'legacy-restored');
+  restore(manifestPath,restored,{trusted:c.publicKey,passphrase:PASS});
+  const reopened=new Control(restored);
+  try{assert.equal(reopened.artifacts(task.id)[0].content,'ok');}finally{reopened.close();}
 });

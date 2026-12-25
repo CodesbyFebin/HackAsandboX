@@ -1,14 +1,53 @@
 {
   "schema": "hackasandbox.vendor-sources.v1",
-  "entries": [{
-    "path": "shadcn-tailwind-4.13.0.css",
-    "source": "https://github.com/shadcn-ui/ui",
-    "commitSha": "d0fae528221011f75a8c64a917073904c2847493",
-    "license": "MIT",
-    "evidence": "shadcn-tailwind-4.13.0.LICENSE.md",
-    "files": [
-      { "path": "shadcn-tailwind-4.13.0.css", "upstreamPath": "packages/shadcn/src/tailwind.css", "gitBlobSha": "7807c58eb94de8b764b9b6b7b5d8cde6d012b17f" },
-      { "path": "shadcn-tailwind-4.13.0.LICENSE.md", "upstreamPath": "LICENSE.md", "gitBlobSha": "fad4d887a681dd49233e5ed01ee2c7a1513089a0" }
-    ]
-  }]
+  "entries": [
+    {
+      "path": "shadcn-tailwind-4.13.0.css",
+      "source": "https://github.com/shadcn-ui/ui",
+      "commitSha": "d0fae528221011f75a8c64a917073904c2847493",
+      "license": "MIT",
+      "evidence": "shadcn-tailwind-4.13.0.LICENSE.md",
+      "files": [
+        {
+          "path": "shadcn-tailwind-4.13.0.css",
+          "upstreamPath": "packages/shadcn/src/tailwind.css",
+          "gitBlobSha": "7807c58eb94de8b764b9b6b7b5d8cde6d012b17f"
+        },
+        {
+          "path": "shadcn-tailwind-4.13.0.LICENSE.md",
+          "upstreamPath": "LICENSE.md",
+          "gitBlobSha": "fad4d887a681dd49233e5ed01ee2c7a1513089a0"
+        }
+      ]
+    },
+    {
+      "path": "cyclonedx-1.5",
+      "source": "https://github.com/CycloneDX/specification",
+      "commitSha": "c320fc0f0b46873864927d9d5684eea7ba439728",
+      "license": "Apache-2.0",
+      "evidence": "cyclonedx-1.5/LICENSE",
+      "files": [
+        {
+          "path": "cyclonedx-1.5/bom-1.5.schema.json",
+          "upstreamPath": "schema/bom-1.5.schema.json",
+          "gitBlobSha": "c149728127117c39317b795032ed6e9a92e2f950"
+        },
+        {
+          "path": "cyclonedx-1.5/spdx.schema.json",
+          "upstreamPath": "schema/spdx.schema.json",
+          "gitBlobSha": "f04d013c74c48de35726e93e367f0f738f51135d"
+        },
+        {
+          "path": "cyclonedx-1.5/jsf-0.82.schema.json",
+          "upstreamPath": "schema/jsf-0.82.schema.json",
+          "gitBlobSha": "f46bfb1e52731ad1280123ff3e2bd29bd18d4bc2"
+        },
+        {
+          "path": "cyclonedx-1.5/LICENSE",
+          "upstreamPath": "LICENSE",
+          "gitBlobSha": "0808751c23d827d483dc3673d6e3f49514e49d1f"
+        }
+      ]
+    }
+  ]
 }

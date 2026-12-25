@@ -10,14 +10,29 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export const OWNER_LABEL='hackasandbox.owner=sovereign-os';
 // Task budgets are capped at 3600 seconds, so a container older than this grace period is certainly orphaned.
 export const ORPHAN_GRACE_MINUTES=120;
-export function containerLabels(taskId,workerId){return ['--label',OWNER_LABEL,'--label','hackasandbox.task='+taskId,'--label','hackasandbox.worker='+workerId];}
+export function containerLabels(taskId,workerId,lease){return ['--label',OWNER_LABEL,'--label','hackasandbox.task='+taskId,'--label','hackasandbox.worker='+workerId,...(lease?['--label','hackasandbox.lease='+lease]:[])];}
 // A worker that is killed cannot run its own cleanup. Reconcile containers left by an interrupted worker before claiming new work.
-export async function reapOrphanContainers(execFn,{graceMinutes=ORPHAN_GRACE_MINUTES}={}){
+export async function reapOrphanContainers(execFn,{graceMinutes=ORPHAN_GRACE_MINUTES,isActive}={}){
   if(!Number.isSafeInteger(graceMinutes)||graceMinutes<60)throw Error('Orphan grace period must be at least 60 minutes');
-  const {stdout}=await execFn('docker',['ps','-a','--quiet','--filter','label='+OWNER_LABEL,'--filter','until='+graceMinutes+'m'],{timeout:10000});
-  const ids=stdout.split('\n').map(s=>s.trim()).filter(Boolean);
-  for(const id of ids)await execFn('docker',['rm','-f',id],{timeout:10000});
-  return ids;
+  // docker ps has no 'until' filter. Inspect immutable IDs and recheck ownership explicitly.
+  const {stdout}=await execFn('docker',['ps','-a','--no-trunc','--quiet','--filter','label='+OWNER_LABEL],{timeout:10000});
+  const ids=stdout.split('\n').map(s=>s.trim()).filter(Boolean),removed=[];
+  for(const id of ids){
+    if(!/^[0-9a-f]{64}$/.test(id))throw Error('Unexpected container ID');
+    let row;
+    try { const result=await execFn('docker',['inspect','--type','container',id],{timeout:10000,maxBuffer:1000000});row=JSON.parse(result.stdout)[0]; }
+    catch(e){if(/No such (object|container)/i.test(String(e.stderr??'')))continue;throw e;}
+    const labels=row?.Config?.Labels;
+    if(row?.Id!==id||labels?.['hackasandbox.owner']!=='sovereign-os')continue;
+    const task=labels['hackasandbox.task'],lease=labels['hackasandbox.lease'];
+    // A lease is never reused: once the control plane confirms this lease is dead it cannot revive.
+    // Legacy containers without lease labels use the conservative age bound.
+    const stale=isActive&&/^[0-9a-f-]{36}$/.test(task??'')&&/^[0-9a-f-]{36}$/.test(lease??'')
+      ? (await isActive(task,lease))===false
+      : Number.isFinite(Date.parse(row.Created))&&Date.now()-Date.parse(row.Created)>graceMinutes*60000;
+    if(stale){await execFn('docker',['rm','-f',id],{timeout:10000});removed.push(id);}
+  }
+  return removed;
 }
 export class Client {
   constructor(origin,token){const u=new URL(origin);if(u.protocol!=='http:'||u.hostname!=='127.0.0.1'||!u.port||u.pathname!=='/'||u.username||u.password||u.search||u.hash)throw Error('Loopback control origin required');if(!token||token.length<32)throw Error('Worker token required');this.origin=u.origin;this.token=token;}
@@ -47,8 +62,9 @@ export class DockerExecutor {
     if(mode==='agent'&&(!modelPath||!modelPath.startsWith('/')))throw Error('Absolute local GGUF model path required');
     this.mode=mode;this.modelPath=modelPath;this.image=image;this.repositories=repositories;this.workerId=randomUUID();
   }
-  async ready(){const info=await exec('docker',['info','--format','{{json .SecurityOptions}}'],{timeout:10000});if(!JSON.parse(info.stdout).includes('name=rootless'))throw Error('Rootless Docker required');await exec('docker',['image','inspect',this.image],{timeout:10000,maxBuffer:1000000});}
+  async ready(){const {stdout}=await exec('docker',['info','--format','{{json .}}'],{timeout:10000,maxBuffer:1000000});const info=JSON.parse(stdout);if(!info.SecurityOptions?.includes('name=rootless'))throw Error('Rootless Docker required');if(info.CgroupVersion!=='2'||info.CgroupDriver!=='systemd'||!info.MemoryLimit||!info.CpuCfsQuota||!info.PidsLimit)throw Error('Rootless Docker requires enforced cgroup v2 CPU, memory and PID quotas');await exec('docker',['image','inspect',this.image],{timeout:10000,maxBuffer:1000000});}
   async execute(task,signal) {
+    await this.ready();
     if((task.spec.execution??'test')!==this.mode)throw Error('Worker execution mode mismatch');
     if(task.spec.module!=='coding'||!task.spec.capabilities.includes('test'))throw Error('This executor supports coding test missions only');
     const configured=this.repositories[task.spec.repository];if(typeof configured!=='string')throw Error('Repository is not allowlisted');
@@ -58,12 +74,12 @@ export class DockerExecutor {
     const tree=await exec('git',['-C',repo,'ls-tree','-r','-z',task.spec.commit],opts);
     let count=0;for(const entry of tree.stdout.split('\0').filter(Boolean)){const [meta,path]=entry.split('\t');if(!meta.startsWith('100644 blob ')&&!meta.startsWith('100755 blob '))throw Error('Symlinks and submodules prohibited');if(path?.split('/').some(p=>p.startsWith('.env')||p.endsWith('.pem')||p==='id_rsa'||p==='id_ed25519'))throw Error('Credential files are prohibited in worker source');if(!path||path.startsWith('/')||path.split('/').some(x=>x==='..'||x==='.')||++count>500)throw Error('Source tree exceeds policy');}
     const {stdout:archive}=await exec('git',['-C',repo,'archive','--format=tar',task.spec.commit],{...opts,encoding:'buffer'});
-    const directory=await mkdtemp(join(tmpdir(),'sovereign-source-'));const source=join(directory,'source.tar'),name='sovereign-'+task.id;
+    const directory=await mkdtemp(join(tmpdir(),'sovereign-source-'));const source=join(directory,'source.tar'),name='sovereign-'+task.id+'-'+randomUUID();
     try {
       await writeFile(source,archive,{mode:0o644});
       const mission=join(directory,'mission.json');await writeFile(mission,JSON.stringify({id:task.id,spec:task.spec,deadline:task.deadline}),{mode:0o644});
       const agentMounts=[];if(this.mode==='agent'){const model=await realpath(this.modelPath);if(!(await lstat(model)).isFile())throw Error('Local GGUF file required');for(const file of ['container-agent.mjs','opencode.mjs','core.mjs'])agentMounts.push('--mount',`type=bind,source=${fileURLToPath(new URL(file,import.meta.url))},target=/harness/${file},readonly`);agentMounts.push('--mount',`type=bind,source=${model},target=/model.gguf,readonly`,'--mount',`type=bind,source=${mission},target=/mission.json,readonly`);}
-      const args=['run','--pull=never','--name',name,...containerLabels(task.id,this.workerId),'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--user=65534:65534','--cpus=1','--memory='+(this.mode==='agent'?'4g':'256m'),'--memory-swap='+(this.mode==='agent'?'4g':'256m'),'--pids-limit='+(this.mode==='agent'?'256':'64'),'--ulimit','nofile=256:256','--log-driver=none','--tmpfs','/tmp:rw,nosuid,nodev,size=32m,uid=65534,gid=65534','--tmpfs','/workspace:rw,nosuid,nodev,size=64m,uid=65534,gid=65534','--mount',`type=bind,source=${source},target=/source.tar,readonly`,...agentMounts,'--workdir','/workspace','--entrypoint','/bin/sh',this.image,'-c',this.mode==='agent'?'exec node /harness/container-agent.mjs':'tar -xf /source.tar -C /workspace && exec node --test'];
+      const args=['run','--pull=never','--name',name,...containerLabels(task.id,this.workerId,task.lease),'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--user=65534:65534','--cpus=1','--memory='+(this.mode==='agent'?'4g':'256m'),'--memory-swap='+(this.mode==='agent'?'4g':'256m'),'--pids-limit='+(this.mode==='agent'?'256':'64'),'--ulimit','nofile=256:256','--log-driver=none','--tmpfs','/tmp:rw,nosuid,nodev,size=32m,uid=65534,gid=65534','--tmpfs','/workspace:rw,nosuid,nodev,size=64m,uid=65534,gid=65534','--mount',`type=bind,source=${source},target=/source.tar,readonly`,...agentMounts,'--workdir','/workspace','--entrypoint','/bin/sh',this.image,'-c',this.mode==='agent'?'exec node /harness/container-agent.mjs':'tar -xf /source.tar -C /workspace && exec node --test'];
       const output=await new Promise((resolve,reject)=>{
         if(signal.aborted)return reject(Error('Task interrupted'));
         const proc=spawn('docker',args,{stdio:['ignore','pipe','pipe']});let logs='',overflow=false;
@@ -82,7 +98,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)) {
   const {readFile}=await import('node:fs/promises');
   const executor=new DockerExecutor({image:process.env.SOVEREIGN_IMAGE,mode:process.env.SOVEREIGN_MODE??'test',modelPath:process.env.SOVEREIGN_GGUF,repositories:JSON.parse(await readFile(process.env.SOVEREIGN_REPOSITORIES,'utf8'))});
   await executor.ready();const shutdown=new AbortController();for(const s of ['SIGINT','SIGTERM'])process.on(s,()=>shutdown.abort());
-  const reconcile=async()=>{try{const reaped=await reapOrphanContainers(exec);if(reaped.length)console.error('Reaped '+reaped.length+' orphaned container(s) from an interrupted worker.');}catch{console.error('Orphan container reconciliation unavailable; Docker not reachable.');}};
+  const reconcile=async()=>{try{const reaped=await reapOrphanContainers(exec,{isActive:async(id,lease)=>(await client.call('/v1/worker/tasks/'+id+'/lease-status',{lease})).active});if(reaped.length)console.error('Reaped '+reaped.length+' orphaned container(s) from an interrupted worker.');}catch{console.error('Orphan container reconciliation unavailable; Docker not reachable.');}};
   await reconcile();
   console.log('Sovereign offline test worker ready. No external model provider.');
   while(!shutdown.signal.aborted){try{await runOnce(client,executor.execute.bind(executor),{signal:shutdown.signal,modes:[executor.mode]});}catch{console.error('Worker attempt failed; no automatic task retry.');await reconcile();}if(!shutdown.signal.aborted)await pause(2000);}

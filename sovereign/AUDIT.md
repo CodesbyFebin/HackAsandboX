@@ -373,3 +373,45 @@ The official CycloneDX 1.5 JSON Schema files (`bom-1.5.schema.json`, `spdx.schem
 ### Still open
 
 PostgreSQL runtime backend, rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance, disaster recovery, and SB03 (non-npm dependency inventory).
+## RC6D — qualification infrastructure and supply-chain remediation
+
+Baseline RC6A `530a796f127f56ca4990469c6ce75f67a6d163ed`: GitHub Actions run
+[51859078000](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/51859078000)
+build and PostgreSQL jobs passed; local Node 24.24.0 baseline reproduced 141 passed,
+12 PostgreSQL integration tests skipped (no local PostgreSQL service), no failures.
+
+Verified source defects addressed:
+
+- SB03: replace regex-based lock parsing with YAML parsing, union dependency edges
+  for peer contexts and include optional and direct dependencies. Add explicit
+  CycloneDX bom-ref values and root graph; reject duplicate/dangling references.
+  Validate with the actual CycloneDX 1.5 JSON schemas pinned at upstream commit
+  `c320fc0f0b46873864927d9d5684eea7ba439728`, using local files only.
+  The inventory includes npm, pinned GitHub Actions, vendored files, the
+  Python standard-library self-host archive, dependency-free Node template and
+  all eleven shipped source snapshots. A source inventory does not cover
+  operator-supplied OS/container packages, browser binaries, GGUF weights or
+  external service dependencies; deployment-specific BOMs remain necessary.
+- Backup v3 seals artifact keys as well as signing keys. Require all four
+  unique manifest roles and check names, exact bytes, pinned trust, key
+  registry and authenticated artifact decryption in staging. Legacy v2
+  restores remain supported; v2 backups exposed artifact keys to their holder.
+  Operators must stop the service before restore; multi-file swap is not a
+  power-loss-atomic installation transaction.
+- Docker orphan recovery uses full container IDs, explicit inspection and
+  immutable lease labels instead of the unsupported Docker ps until filter.
+  An authenticated worker can query only a specific lease's liveness; recovery
+  fails closed when the control plane is unavailable. Enforce rootless
+  cgroup v2/systemd with CPU, memory and PID quota support, and unique attempt names.
+- New qualification workflow runs three independent browser engines, actual
+  rootless worker isolation and SIGKILL recovery, an isolated SQLite
+  disaster-recovery workload, deterministic static portal archive comparison
+  and repository-identity build attestation verification. Workflow results
+  must be independently observed before these gates can be marked passed.
+
+Local reproduction: `node scripts/qualification/recovery.mjs` deletes a
+temporary source installation after taking a backup, restores it from backup,
+checks all 50 receipts and 50 4096-byte artifacts, verifies the independently
+saved checkpoint, and rejects a tampered key sidecar without changing the
+restored data. The script emits measured timings and zero records lost for
+this isolated workload, not a production SLA. No deployment or release.

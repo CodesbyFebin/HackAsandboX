@@ -26,9 +26,9 @@ test('the official schema rejects a malformed SBOM', () => {
   const badComponentType = clone(); badComponentType.components[0].type = 'not-a-type';
   assert.equal(validate(badComponentType), false, 'component type is an enum');
   // The official schema types purl as a string; purl shape is enforced by validateBom in scripts/sbom.mjs.
-  const stringPurl = clone(); stringPurl.components[0].purl = 'not a purl';
+  const stringPurl = clone(); stringPurl.components.find(c=>c.purl).purl = 'not a purl';
   assert.equal(validate(stringPurl), true, 'the official schema only requires a string purl');
-  const badHash = clone(); badHash.components[0].hashes[0].content = 'xyz';
+  const badHash = clone(); badHash.components.find(c=>c.hashes?.length).hashes[0].content = 'xyz';
   assert.equal(validate(badHash), false, 'hash content must be hex');
   // bom-ref values are plain strings in the official schema; reference consistency is checked by validateBom.
 });

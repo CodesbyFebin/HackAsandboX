@@ -1,0 +1,109 @@
+name: Sovereign infrastructure qualification
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sovereign-qualification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rootless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Start genuine rootless Docker (ephemeral runner)
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y docker-ce-rootless-extras uidmap dbus-user-session slirp4netns
+          # Ubuntu 24.04 runner only: allow the unprivileged user namespace used by RootlessKit.
+          if sysctl kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          sudo mkdir -p /etc/systemd/system/user@.service.d
+          printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/delegate.conf
+          sudo systemctl daemon-reload
+          sudo loginctl enable-linger "$USER"
+          sudo systemctl restart "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          dockerd-rootless-setuptool.sh install --force
+          export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+          for i in {1..30}; do if docker info >/dev/null 2>&1; then break; fi; sleep 1; done
+          docker info --format '{{json .SecurityOptions}}'
+          docker info --format '{{json .SecurityOptions}}' | grep -F 'name=rootless'
+          echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
+      - name: Resolve worker image to immutable digest
+        run: |
+          docker pull node:24-bookworm-slim
+          image="$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim)"
+          echo "$image" | grep -E '@sha256:[a-f0-9]{64}$'
+          echo "SOVEREIGN_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Kernel isolation and actual SIGKILL recovery
+        run: node scripts/qualification/rootless.mjs
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node scripts/qualification/recovery.mjs recovery-evidence.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sqlite-disaster-recovery
+          path: recovery-evidence.json
+          if-no-files-found: error
+  provenance:
+    # Attest only same-repository PRs or explicit workflow dispatches. Never expose write tokens to forks.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Build and compare two deterministic static portal archives
+        run: |
+          set -euxo pipefail
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export LC_ALL=C
+          node scripts/sbom.mjs --check
+          for attempt in 1 2; do
+            rm -rf _site
+            node scripts/build-pages.mjs
+            tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf - -C _site . | gzip -n > "pages-$attempt.tar.gz"
+          done
+          cmp pages-1.tar.gz pages-2.tar.gz
+          mkdir -p qualification-artifacts
+          mv pages-1.tar.gz qualification-artifacts/hackasandbox-pages.tar.gz
+          cp docs/sbom.cdx.json qualification-artifacts/sbom.cdx.json
+          (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json > SHA256SUMS)
+          git rev-parse HEAD > qualification-artifacts/source-commit.txt
+      - name: Sign build provenance via GitHub OIDC and Sigstore
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: qualification-artifacts/*
+      - name: Independently verify attestation against repository identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify qualification-artifacts/hackasandbox-pages.tar.gz --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: reproducible-pages-with-sbom
+          path: qualification-artifacts/
+          if-no-files-found: error
