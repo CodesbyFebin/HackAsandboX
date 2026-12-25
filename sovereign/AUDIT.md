@@ -282,3 +282,34 @@ Four new tests in `sovereign/tests/postgres.test.mjs` run when `SOVEREIGN_PG_URL
 ### Still open
 
 Rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes execution, three-browser QA, performance benchmarks, native zkVM/AirZk, ecosystem connectors, CycloneDX SBOM, signed provenance and disaster-recovery evidence. The SQLite store remains the source of truth; the PostgreSQL path is a mirror with migrations, not a replacement runtime.
+
+## Ultimate 5.0 MAX RC5 Final — PostgreSQL findings PG01–PG06 closed, CycloneDX SBOM (26 December 2026)
+
+The six source-level findings were reproduced against the PostgreSQL mirror and fixed in `sovereign/pg-migrate.mjs`; the mirror tests grew from 4 to 9 and run against a real PostgreSQL 16 server in the `postgres` CI job.
+
+| ID | Fix | Test |
+|---|---|---|
+| PG01 | `readControl` now runs one SQLite read transaction, so tasks, artifacts and audit come from a single consistent snapshot | an uncommitted write from another connection is not visible in the snapshot |
+| PG02 | the advisory lock is taken before the SQLite snapshot and a `sovereign_sync_state` row records the mirrored audit head; a snapshot whose head is behind the mirror is refused as stale, and a head that differs at the same seq is refused as diverged | a `VACUUM INTO` copy taken before a newer task is rejected and leaves the mirror unchanged |
+| PG03 | `verifyMirror` compares a SHA-256 digest of every task row (spec, state, timestamps, lease, receipt, approval), every artifact body and every audit row with the source, not just counts; sync repairs tampered mirror rows | tampered artifact, task state and audit event are each detected and repaired by a re-sync |
+| PG04 | `migrate` and `rollback` run inside one transaction holding a shared migration advisory lock | three concurrent `migrate` calls apply each migration exactly once |
+| PG05 | sync deletes mirror rows that no longer exist in the source (artifacts, tasks, audit) inside the same transaction | deleted artifacts and tasks disappear from the mirror; audit history is preserved |
+| PG06 | migrations that drop mirrored data are marked `destructive`; `rollback` refuses them unless `allowDestructive` (CLI `--allow-destructive`) is passed | a guarded rollback of `001_control_tables` fails closed and changes nothing |
+
+### CycloneDX SBOM
+
+`scripts/sbom.mjs` builds a CycloneDX 1.5 BOM from `pnpm-lock.yaml` (889 components: name, version, npm purl, SHA-512 hash decoded from the lockfile integrity), writes `docs/sbom.cdx.json`, and `--check` fails when the committed BOM is stale. CI runs the check after the test-evidence step. Three tests in `tests/sbom.test.mjs` cover lockfile parsing, BOM shape and the committed file.
+
+### Checked in RC5 Final
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 147 tests: 138 passed, 9 PostgreSQL tests skipped |
+| JS/TS tests with `SOVEREIGN_PG_URL` set | 147 passed, 0 skipped |
+| `npm run lint` (whole repository, `--max-warnings 0`) | 0 problems |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit | passed |
+| `node scripts/sbom.mjs --check` | current, 889 components |
+
+### Still open
+
+Rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes execution, three-browser QA, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance and disaster-recovery evidence. SQLite remains the runtime store; PostgreSQL is a fenced, content-verified mirror.
