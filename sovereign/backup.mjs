@@ -83,11 +83,11 @@ export function backup(directory, target, { now = Date.now(), passphrase } = {})
   copyFileSync(registryPath, target + '.keys.json');
   chmodSync(target + '.keys.json', 0o600);
   files.push({ role: 'trust-registry', name: name + '.keys.json', bytes: statSync(target + '.keys.json').size, sha256: sha256(target + '.keys.json') });
-  const artifactKey = join(directory, 'artifact.key');
-  if (existsSync(artifactKey)) {
-    copyFileSync(artifactKey, target + '.artifact.key');
-    chmodSync(target + '.artifact.key', 0o600);
-    files.push({ role: 'artifact-key', name: name + '.artifact.key', bytes: statSync(target + '.artifact.key').size, sha256: sha256(target + '.artifact.key') });
+  const artifactKeys = join(directory, 'artifact-keys.json');
+  if (existsSync(artifactKeys)) {
+    copyFileSync(artifactKeys, target + '.artifact-keys.json');
+    chmodSync(target + '.artifact-keys.json', 0o600);
+    files.push({ role: 'artifact-keys', name: name + '.artifact-keys.json', bytes: statSync(target + '.artifact-keys.json').size, sha256: sha256(target + '.artifact-keys.json') });
   }
   const body = { schema: BACKUP_SCHEMA, createdAt: now, files, counts, auditHead: head, keyId: keyId(publicKey), publicKey, sealed: true };
   const manifest = { ...body, signature: sign(null, Buffer.from(canonical(body)), key).toString('base64') };
@@ -95,7 +95,7 @@ export function backup(directory, target, { now = Date.now(), passphrase } = {})
   return manifest;
 }
 
-const sidecar = (base, role) => role === 'database' ? base : base + { 'signing-key': '.signing.enc.json', 'trust-registry': '.keys.json', 'artifact-key': '.artifact.key' }[role];
+const sidecar = (base, role) => role === 'database' ? base : base + { 'signing-key': '.signing.enc.json', 'trust-registry': '.keys.json', 'artifact-keys': '.artifact-keys.json' }[role];
 
 export function verifyBackup(manifestPath, { trusted } = {}) {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
@@ -137,7 +137,7 @@ export function restore(manifestPath, directory, { trusted, passphrase, force = 
     copyFileSync(base, join(stage, 'control.sqlite'));
     writeFileSync(join(stage, 'signing.pem'), signingKey, { mode: 0o600 });
     writeFileSync(join(stage, 'keys.json'), JSON.stringify(registry, null, 2) + '\n', { mode: 0o600 });
-    if (roles.has('artifact-key')) copyFileSync(sidecar(base, 'artifact-key'), join(stage, 'artifact.key'));
+    if (roles.has('artifact-keys')) copyFileSync(sidecar(base, 'artifact-keys'), join(stage, 'artifact-keys.json'));
     const db = new DatabaseSync(join(stage, 'control.sqlite'), { readOnly: true });
     let counts, head, chain;
     try {
@@ -152,7 +152,7 @@ export function restore(manifestPath, directory, { trusted, passphrase, force = 
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     const moved = [];
     try {
-      for (const name of ['control.sqlite', 'signing.pem', 'keys.json', 'artifact.key']) {
+      for (const name of ['control.sqlite', 'signing.pem', 'keys.json', 'artifact-keys.json']) {
         const src = join(stage, name), dst = join(directory, name);
         if (!existsSync(src)) continue;
         if (existsSync(dst)) { const previous = dst + '.pre-restore'; rmSync(previous, { force: true }); renameSync(dst, previous); moved.push([dst, previous]); }

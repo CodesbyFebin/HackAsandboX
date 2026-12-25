@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Control, Fault, keyId, verifyReceipt, verifyAuditChain } from '../core.mjs';
+import { Control, Fault, keyId, verifyReceipt, verifyAuditChain, validateTrustRegistry } from '../core.mjs';
 import { server } from '../server.mjs';
 import { backup, restore, verifyBackup } from '../backup.mjs';
 import { reapOrphanContainers, containerLabels, OWNER_LABEL, ORPHAN_GRACE_MINUTES } from '../worker.mjs';
@@ -43,8 +43,8 @@ test('tampered trust registry and unsigned rotation state are rejected', t => {
   const first = evidence(c);
   const registry = c.registry();
   registry.keys[0].publicKey = registry.keys[0].publicKey.replace('A', 'B');
+  assert.equal(verifyReceipt(first.receipt, registry), false, 'a swapped key does not match its key id');
   writeFileSync(join(dir, 'keys.json'), JSON.stringify(registry));
-  assert.equal(verifyReceipt(first.receipt, c.registry()), false, 'a swapped key does not match its key id');
   assert.throws(() => new Control(dir), /Trust registry key identity mismatch/);
 });
 
@@ -206,12 +206,12 @@ test('artifact bytes are encrypted at rest with authenticated encryption', t => 
   const claim = c.claim(['coding'], ['test']);
   c.finish(task.id, claim.lease, { outcome: 'succeeded', artifacts: [{ name: 'secret.txt', content: 'plain text evidence' }] });
   const stored = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
-  assert.ok(stored.startsWith('enc:v1:'), 'artifact rows are stored as AES-256-GCM ciphertext');
+  assert.ok(stored.startsWith('enc:v2:'), 'artifact rows are stored as AES-256-GCM ciphertext');
   assert.ok(!stored.includes('plain text evidence'), 'the plaintext is not present at rest');
   assert.equal(c.artifacts(task.id)[0].content, 'plain text evidence');
   const parts = stored.split(':');
-  const flipped = Buffer.from(parts[3], 'base64'); flipped[0] ^= 0xff;
-  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run(['enc:v1', parts[1], parts[2], flipped.toString('base64')].join(':'), task.id);
+  const flipped = Buffer.from(parts[5], 'base64'); flipped[0] ^= 0xff;
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run([...parts.slice(0, 5), flipped.toString('base64')].join(':'), task.id);
   assert.throws(() => c.artifacts(task.id), (e) => e instanceof Fault && e.status === 409 && /authenticated decryption/.test(e.message));
 });
 
@@ -285,6 +285,9 @@ test('key rotation, revocation and audit checkpoints are exposed on authenticate
   assert.equal(forged.ok, false);
   assert.equal(forged.reason, 'bad_signature');
   assert.equal((await req('/v1/keys/rotate', workerToken, {})).status, 403);
+  const rotatedArtifacts = await (await req('/v1/artifact-keys/rotate', operatorToken, {})).json();
+  assert.equal(rotatedArtifacts.keyId, c.artifactKeys.active);
+  assert.notEqual(rotatedArtifacts.keyId, rotatedArtifacts.previousKeyId);
   assert.equal(keyId(c.publicKey), c.keyId);
   assert.ok(c.registry().keys.every(k => k.keyId === keyId(k.publicKey)));
 });
@@ -350,4 +353,135 @@ test('project-scoped tokens are denied on every other-project and installation r
   const exported = await req('/v1/tasks/' + demoTask.id + '/export', acme, { manifestDigest: approval.manifestDigest, nonce: approval.nonce });
   assert.equal(exported.status, 200);
   assert.equal((await exported.json()).artifacts[0].content, 'ok');
+});
+
+test('artifact ciphertext is bound to its task id and file name', t => {
+  const { c } = fixture(t);
+  const first = c.create(spec()), firstClaim = c.claim(['coding'], ['test']);
+  c.finish(first.id, firstClaim.lease, { outcome: 'succeeded', artifacts: [{ name: 'a.txt', content: 'alpha' }] });
+  const second = c.create(spec()), secondClaim = c.claim(['coding'], ['test']);
+  c.finish(second.id, secondClaim.lease, { outcome: 'succeeded', artifacts: [{ name: 'b.txt', content: 'beta' }] });
+  const ciphertext = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(first.id).content;
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run(ciphertext, second.id);
+  assert.throws(() => c.artifacts(second.id), (e) => e instanceof Fault && e.status === 409 && /authenticated decryption/.test(e.message), 'a ciphertext copied to another task fails authentication');
+  c.db.prepare("INSERT INTO artifacts(task,name,content) VALUES(?,?,?)").run(first.id, 'other.txt', ciphertext);
+  assert.throws(() => c.artifacts(first.id), (e) => e instanceof Fault && e.status === 409, 'the same ciphertext under another file name fails authentication');
+});
+
+test('plaintext and RC2 artifact rows migrate, and unencrypted content is rejected on read', async t => {
+  const { createCipheriv, randomBytes } = await import('node:crypto');
+  const { c } = fixture(t);
+  const task = evidence(c);
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run('legacy plaintext evidence', task.id);
+  assert.throws(() => c.artifacts(task.id), (e) => e instanceof Fault && e.status === 409 && /Unencrypted artifact content rejected/.test(e.message));
+  assert.equal(c.migrateArtifacts(), 1);
+  assert.ok(c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:'));
+  assert.equal(c.artifacts(task.id)[0].content, 'legacy plaintext evidence');
+  const key = Buffer.from(c.artifactKeys.keys.find(k => k.status === 'active').key, 'base64');
+  const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', key, iv);
+  const sealed = Buffer.concat([cipher.update('rc2 v1 evidence', 'utf8'), cipher.final()]);
+  const v1 = 'enc:v1:' + iv.toString('base64') + ':' + cipher.getAuthTag().toString('base64') + ':' + sealed.toString('base64');
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run(v1, task.id);
+  assert.equal(c.artifacts(task.id)[0].content, 'rc2 v1 evidence');
+  assert.equal(c.migrateArtifacts(), 1);
+  assert.ok(c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:'));
+  assert.equal(c.migrateArtifacts(), 0);
+});
+
+test('reopening the control plane migrates leftover plaintext artifact rows', t => {
+  const { c, dir } = fixture(t);
+  const task = evidence(c);
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run('leftover plaintext', task.id);
+  c.close();
+  const reopened = new Control(dir);
+  t.after(() => reopened.close());
+  assert.ok(reopened.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:'));
+  assert.equal(reopened.artifacts(task.id)[0].content, 'leftover plaintext');
+});
+
+test('artifact key rotation re-encrypts rows and retires the previous key', t => {
+  const { c } = fixture(t);
+  const task = evidence(c);
+  const before = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
+  const previous = c.artifactKeys.active;
+  const rotated = c.rotateArtifactKey();
+  assert.notEqual(rotated.keyId, previous);
+  assert.equal(rotated.previousKeyId, previous);
+  assert.equal(rotated.reencrypted, 1);
+  const after = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
+  assert.ok(after.startsWith('enc:v2:' + rotated.keyId + ':'));
+  assert.notEqual(after, before);
+  assert.equal(c.artifacts(task.id)[0].content, 'ok');
+  assert.equal(c.artifactKeyEntry(previous).status, 'retired');
+  assert.equal(c.artifactKeys.keys.length, 2);
+  assert.equal(c.artifactKeys.active, rotated.keyId);
+  assert.equal(c.rotateArtifactKey().reencrypted, 1);
+});
+
+test('signing key rotation recovers from an interrupted swap', async t => {
+  const { generateKeyPairSync, createPublicKey } = await import('node:crypto');
+  const { c, dir } = fixture(t);
+  const before = c.keyId;
+  const pem = generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const publicKey = createPublicKey(pem).export({ type: 'spki', format: 'pem' });
+  const registry = c.registry();
+  registry.keys[0].status = 'retired'; registry.keys[0].retiredAt = 1; registry.keys[0].reason = 'rotation';
+  registry.keys.push({ keyId: keyId(publicKey), publicKey, status: 'active', addedAt: 1 });
+  writeFileSync(join(dir, 'signing.pem.next'), pem);
+  writeFileSync(join(dir, 'keys.json.next'), JSON.stringify(registry));
+  const rolledForward = new Control(dir);
+  t.after(() => rolledForward.close());
+  assert.equal(rolledForward.keyId, keyId(publicKey));
+  assert.equal(existsSync(join(dir, 'signing.pem.next')), false);
+  assert.equal(existsSync(join(dir, 'keys.json.next')), false);
+  assert.equal(rolledForward.registry().keys.find(k => k.keyId === keyId(publicKey)).status, 'active');
+  assert.equal(rolledForward.registry().keys.find(k => k.keyId === before).status, 'retired');
+  const second = fixture(t);
+  writeFileSync(join(second.dir, 'signing.pem.next'), pem);
+  const rolledBack = new Control(second.dir);
+  t.after(() => rolledBack.close());
+  assert.equal(rolledBack.keyId, second.c.keyId, 'an uncommitted key file is discarded');
+  assert.equal(existsSync(join(second.dir, 'signing.pem.next')), false);
+});
+
+test('retired signing private keys are not retained on disk', t => {
+  const { c, dir } = fixture(t);
+  c.rotateKey({ reason: 'rotation' });
+  assert.deepEqual(readdirSync(dir).filter(name => name.startsWith('retired-')), []);
+  writeFileSync(join(dir, 'retired-ed25519-old.pem'), 'stale private key');
+  const reopened = new Control(dir);
+  t.after(() => reopened.close());
+  assert.equal(existsSync(join(dir, 'retired-ed25519-old.pem')), false);
+});
+
+test('trust registry accepts only active, retired and revoked statuses', async t => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const { c } = fixture(t);
+  const registry = c.registry();
+  const pending = JSON.parse(JSON.stringify(registry));
+  pending.keys[0].status = 'pending';
+  assert.throws(() => validateTrustRegistry(pending), /invalid key id, public key or status/);
+  const extra = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' });
+  const twoActive = JSON.parse(JSON.stringify(registry));
+  twoActive.keys.push({ keyId: keyId(extra), publicKey: extra, status: 'active', addedAt: 1 });
+  assert.throws(() => validateTrustRegistry(twoActive), /more than one active key/);
+  const noTimestamp = JSON.parse(JSON.stringify(registry));
+  noTimestamp.keys[0].status = 'retired';
+  assert.throws(() => validateTrustRegistry(noTimestamp), /retirement timestamp/);
+  const receipt = evidence(c).receipt;
+  assert.equal(verifyReceipt(receipt, pending), false, 'an unknown status never verifies');
+  assert.equal(verifyReceipt(receipt, registry), true);
+});
+
+test('key ids carry the full fingerprint and legacy short ids still resolve', t => {
+  const { c } = fixture(t);
+  assert.match(c.keyId, /^ed25519:[0-9a-f]{64}$/);
+  const receipt = evidence(c).receipt;
+  const short = c.keyId.slice(0, 24);
+  assert.equal(keyId(c.publicKey), c.keyId);
+  const legacyRegistry = { schema: 'hackasandbox.trust.v1', keys: [{ ...c.registry().keys[0], keyId: short }] };
+  assert.ok(validateTrustRegistry(legacyRegistry));
+  assert.equal(verifyReceipt({ ...receipt, keyId: short }, legacyRegistry), true);
+  assert.equal(verifyReceipt({ ...receipt, keyId: short }, c.registry()), true);
+  assert.equal(verifyReceipt({ ...receipt, keyId: 'ed25519:0000000000000000' }, c.registry()), false);
 });

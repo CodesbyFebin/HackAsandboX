@@ -86,6 +86,7 @@ export function server(control, { operatorToken, workerToken, tokens = [], webll
       if(req.method==='GET'&&path==='/v1/keys'){installationOnly();return send(200,{keyId:control.keyId,publicKey:control.publicKey,registry:control.registry()});}
       if(req.method==='POST'&&path==='/v1/keys/rotate'){installationOnly();return send(200,control.rotateKey(input));}
       if(req.method==='POST'&&path==='/v1/keys/revoke'){installationOnly();return send(200,control.revokeKey(input.keyId,input));}
+      if(req.method==='POST'&&path==='/v1/artifact-keys/rotate'){installationOnly();return send(200,control.rotateArtifactKey());}
       if(req.method==='POST'&&path==='/v1/tasks'){if(!projectAllowed(input.project))throw new Fault(403,'Project is not permitted for this token');return send(201,control.create(input));}
       if(req.method==='POST'&&path==='/v1/worker/claim')return send(200,control.claim(input.modules,input.modes));
       const m=path.match(/^\/v1\/(worker\/)?tasks\/([0-9a-f-]{36})(?:\/(heartbeat|finish|approve|export|cancel|artifacts))?$/);

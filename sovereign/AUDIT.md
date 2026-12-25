@@ -134,3 +134,40 @@ RC1 was re-verified before extending it: 109/109 JS/TS tests passed at commit 49
 ### Still unqualified after RC2
 
 Live rootless Docker isolation and crash recovery on a real daemon; offline model inference; OIDC; PostgreSQL; Kubernetes execution; Chromium/Firefox/WebKit device QA; zkVM proof generation; MeTaBoss and MetaPen connectors; legacy lint (82 errors, 22 warnings). None of these can be executed in the validation environment, and none is claimed.
+
+## Ultimate 5.0 MAX RC3 — encryption lifecycle, key lifecycle, strict registry (26 December 2026)
+
+RC2 was re-verified before extending it: 114/114 JS/TS tests passed at commit 74638df on Node v24.24.0, and the seven source-level findings were confirmed in `sovereign/core.mjs` at that commit.
+
+### Confirmed in RC2 and fixed in RC3
+
+| Finding | RC3 behaviour |
+|---|---|
+| P0 Artifact ciphertext not bound to task or file name | AES-256-GCM now authenticates `hackasandbox.artifact.v2|<taskId>|<name>|<keyId>` as AAD; a ciphertext moved to another task or file name fails with 409 |
+| P0 Plaintext accepted as a legacy fallback | reads reject any row that is not `enc:v2:`; `migrateArtifacts()` converts plaintext and RC2 `enc:v1:` rows inside a transaction and runs when the control plane opens; an unmigrated row is a 409, never returned |
+| P1 No artifact key rotation | versioned `artifact-keys.json` registry (one active key, retired keys kept for reading); `rotateArtifactKey()` adds a key, retires the previous one and re-encrypts every row in one transaction; POST `/v1/artifact-keys/rotate` |
+| P1 Signing-key rotation updated key and registry separately | two-phase swap through `signing.pem.next` and `keys.json.next`; `recoverKeyState()` rolls forward on start-up when the staged registry exists and discards an uncommitted staged key |
+| P1 Retired private keys kept on disk | rotation no longer archives the old private key; any `retired-*.pem` left in the data directory is deleted at start-up |
+| P1 Registry accepted any non-revoked status | `validateTrustRegistry` enforces schema, statuses `active`/`retired`/`revoked`, at most one active key, a timestamp on retired and revoked entries and a fingerprint match on every entry; verification accepts only `active` and `retired` |
+| P2 Key ids used 64 bits of the fingerprint | new ids are `ed25519:` plus the full 64-hex SHA-256 fingerprint; RC1/RC2 short ids still resolve through prefix matching for existing entries and receipts |
+
+### Added in RC3
+
+Eight new Sovereign tests: ciphertext substitution between tasks and file names, plaintext and `enc:v1:` migration with rejection on read, automatic migration on reopen, artifact key rotation, interrupted signing-key rotation roll-forward and roll-back, retired private key removal, strict registry validation and full-length key ids with legacy resolution.
+
+### Checked in RC3
+
+| Check | Result |
+|---|---|
+| JS/TS tests | 122 passed, 0 failed (64 Sovereign, 58 portal) |
+| `tsc --noEmit` | passed |
+| `eslint sovereign --max-warnings 0` | passed |
+| `npm run build`, Pages build and check | passed |
+| Python kit | 13 passed, 1 skipped (Docker-dependent) |
+| `node scripts/test-evidence.mjs --check` | passed |
+| `node scripts/vendor-manifest.mjs --check` | passed |
+| `eslint .` | 82 errors, 22 warnings (unchanged) |
+
+### Not done in RC3
+
+Legacy lint remediation (82 errors, 22 warnings) was not attempted: the `no-explicit-any` debt sits in dense React components and needs real data types, and a rushed sweep risked breaking the build. Browser QA (Chromium, Firefox, WebKit), SBOM and signed build provenance, live rootless Docker isolation and crash recovery, offline model inference, OIDC, PostgreSQL, Kubernetes, zkVM proofs and MeTaBoss/MetaPen connectors are all still open; none is claimed.
