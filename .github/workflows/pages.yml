@@ -49,3 +49,24 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: PostgreSQL migration, rollback and mirror tests
+        env:
+          SOVEREIGN_PG_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: node --experimental-strip-types --test sovereign/tests/postgres.test.mjs

@@ -252,3 +252,33 @@ The 25 remaining findings were all in `app/hub.tsx`. They are now resolved witho
 ### Still open
 
 RC5 and RC6 (rootless Docker isolation, crash recovery, offline GGUF inference, OIDC, PostgreSQL, Kubernetes, three-browser QA, performance benchmarks, native zkVM, MeTaBoss/MetaPen/AirZk/AgentGit/GitDrive/KeraLLM connectors, CycloneDX SBOM, signed provenance, disaster recovery) are not implemented and cannot be executed in this environment; none is claimed.
+
+## Ultimate 5.0 MAX RC5 (part) — PostgreSQL migration, rollback and verified mirror (26 December 2026)
+
+RC4 Final was re-verified first: 135/135 tests passed at commit 0891768 with zero lint findings and a green CI run.
+
+`sovereign/pg-migrate.mjs` adds a PostgreSQL 16 mirror of the control store, run against a real server (PostgreSQL 16.2 started locally with `pgserver`; the CI job uses a `postgres:16` service container).
+
+| Capability | Detail |
+|---|---|
+| Versioned migrations | `001_control_tables` creates `sovereign_tasks`, `sovereign_artifacts` and `sovereign_audit`; `002_control_indexes` adds the state and task indexes; `sovereign_migrations` records what is applied |
+| Rollback | `rollback(client, steps)` reverts migrations in reverse order inside a transaction; rolling back `002` drops the indexes, rolling back `001` drops the tables |
+| Verified mirror | `syncControl` copies tasks, artifacts and the audit chain from the SQLite control database inside one transaction, refuses a source with a broken audit chain, and `verifyMirror` checks row counts, the recomputed audit chain and the head hash against the source |
+| Concurrency | the sync takes a `pg_advisory_xact_lock`, so concurrent synchronisers serialise; three parallel syncs leave one consistent mirror |
+| Idempotency | re-running `syncControl` updates rows in place and never duplicates audit entries |
+| CLI | `node sovereign/pg-migrate.mjs migrate|rollback|sync|verify --url <postgres-url> [--sqlite control.sqlite] [--steps N]` |
+
+Four new tests in `sovereign/tests/postgres.test.mjs` run when `SOVEREIGN_PG_URL` is set and skip otherwise; the new `postgres` CI job sets it and runs them against a real PostgreSQL service.
+
+### Checked in RC5 (part)
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 139 tests: 135 passed, 4 PostgreSQL tests skipped |
+| JS/TS tests with `SOVEREIGN_PG_URL` set | 139 passed, 0 skipped |
+| `npm run lint` (whole repository, `--max-warnings 0`) | 0 problems |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit, test-evidence, vendor-manifest | passed |
+
+### Still open
+
+Rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes execution, three-browser QA, performance benchmarks, native zkVM/AirZk, ecosystem connectors, CycloneDX SBOM, signed provenance and disaster-recovery evidence. The SQLite store remains the source of truth; the PostgreSQL path is a mirror with migrations, not a replacement runtime.
