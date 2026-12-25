@@ -195,10 +195,10 @@ The control plane also rejects a stored artifact whose task id, name or cipherte
 
 | Before | After |
 |---|---|
-| 82 errors, 22 warnings | 45 errors, 1 warning |
-| — | fixed: 21 unused variables and imports, 1 `prefer-const`, 36 `no-explicit-any`, 15 `catch(e:any)` handlers |
+| 82 errors, 22 warnings | 24 errors, 1 warning |
+| — | fixed: 21 unused variables and imports, 1 `prefer-const`, 51 `no-explicit-any`, 15 `catch(e:any)` handlers, 2 `set-state-in-effect` findings |
 
-Fixed in full: every `lib/*.ts` module and every API route (`app/api/*`, `app/mcp/route.ts`). Remaining, all in the React components: 39 `no-explicit-any` (state and response types in `app/hub.tsx`, `app/platform-additions.tsx`, `app/fresh-updates.tsx`, `app/hacksandbox.tsx`) and 7 React-hook findings (`set-state-in-effect` ×3, `purity` ×2, `immutability` ×1, `exhaustive-deps` ×1) that need component restructuring rather than a type change.
+Fixed in full: every `lib/*.ts` module, every API route (`app/api/*`, `app/mcp/route.ts`), `app/hacksandbox.tsx`, `app/fresh-updates.tsx`, `app/platform-additions.tsx` and `app/launchpad.tsx`. Remaining, all in `app/hub.tsx`: 20 `no-explicit-any` (its state mixes two event shapes, so typing it needs a union refactor), 2 `purity` (`Date.now()` in a render-path helper), 1 `set-state-in-effect`, 1 `immutability` (`location.hash` assignment) and 1 `exhaustive-deps` warning.
 
 ### Checked in RC4 (partial)
 
@@ -211,7 +211,7 @@ Fixed in full: every `lib/*.ts` module and every API route (`app/api/*`, `app/mc
 | Python kit | 13 passed, 1 skipped (Docker-dependent) |
 | `node scripts/test-evidence.mjs --check` | passed |
 | `node scripts/vendor-manifest.mjs --check` | passed |
-| `eslint .` | 45 errors, 1 warning |
+| `eslint .` | 24 errors, 1 warning |
 
 ### Not done (external or too large for this environment)
 
