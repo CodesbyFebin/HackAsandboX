@@ -97,3 +97,40 @@ Environment: Node v24.24.0, pnpm 11.25.0, Linux x86_64, no Docker, no GPU or mod
 | Legacy full-repository lint | Not fixed: 82 errors and 22 warnings remain; the Sovereign lint gate stays at zero. |
 | Browser/device QA | Not added: no Firefox or WebKit run in this environment. |
 | zkVM proof, MeTaBoss and MetaPen upstream integration | Not implemented. |
+
+## Ultimate 5.0 MAX RC2 — backup trust, staged restore, artifact encryption, project scoping (26 December 2026)
+
+RC1 was re-verified before extending it: 109/109 JS/TS tests passed at commit 499eaa3 on Node v24.24.0, and the four source-level backup findings were confirmed by reading `sovereign/backup.mjs` at that commit.
+
+### Confirmed in RC1 and fixed in RC2
+
+| Finding | RC1 behaviour | RC2 behaviour |
+|---|---|---|
+| P0 Backup trust | `verifyBackup` verified the manifest with the public key carried in the manifest | `verifyBackup(manifest, { trusted })` requires a public key or trust registry supplied by the caller, matches the manifest key id to it, and rejects revoked or fingerprint-mismatched registry entries; a missing anchor is an error, never a pass |
+| P0 Staged restore | `restore` renamed the database into place and checked integrity and the audit head afterwards | `restore` copies the backup into a staging directory, checks integrity, audit-chain continuity, audit head, row counts, registry fingerprints and the unsealed key fingerprint there, and only then swaps files into place with rollback on error; a failed restore leaves the live database byte-for-byte intact |
+| P1 Signing key in backups | the private key was copied next to the database as a PEM file | the signing key is sealed with scrypt (N=2^15, r=8, p=1) and AES-256-GCM; backup without a passphrase of at least 12 characters is refused; restore without the correct passphrase fails authentication; no clear-text key file is written |
+| P1 Trust registry on restore | the registry was copied only when the backup had one, leaving a stale destination registry in place | backup always includes the trust registry and the artifact key; restore rejects a manifest without a registry and replaces the destination registry, so the destination cannot keep an unrelated key |
+| P0 Cross-project routes | project-scoped tokens could read the whole `/v1/audit` log and the key routes | `/v1/audit` is filtered to the token's projects; `/v1/keys*`, `/v1/audit/checkpoint`, `/v1/audit/verify` and every other installation route return 403 for project-scoped tokens; a new test walks each protected route |
+
+### Added in RC2
+
+- Artifact encryption at rest: artifact content is stored as AES-256-GCM ciphertext (`enc:v1:` prefix, per-row IV, key in `artifact.key` with mode 0600); reads authenticate and decrypt, a tampered row fails with 409 instead of returning bytes; legacy plaintext rows still read.
+- `control.taskProjects()` supports the project-filtered audit view.
+- Five new Sovereign tests: backup trust-anchor requirements, staged-restore failure leaving the destination intact, registry replacement and rejection of registry-less backups, authenticated artifact encryption and tamper detection, and cross-project denial on every protected route.
+
+### Checked in RC2
+
+| Check | Result |
+|---|---|
+| JS/TS tests | 114 passed, 0 failed (56 Sovereign, 58 portal) |
+| `tsc --noEmit` | passed |
+| `eslint sovereign --max-warnings 0` | passed |
+| `npm run build`, Pages build and check | passed |
+| Python kit | 13 passed, 1 skipped (Docker-dependent) |
+| `node scripts/test-evidence.mjs --check` | passed |
+| `node scripts/vendor-manifest.mjs --check` | passed |
+| `eslint .` | 82 errors, 22 warnings (unchanged) |
+
+### Still unqualified after RC2
+
+Live rootless Docker isolation and crash recovery on a real daemon; offline model inference; OIDC; PostgreSQL; Kubernetes execution; Chromium/Firefox/WebKit device QA; zkVM proof generation; MeTaBoss and MetaPen connectors; legacy lint (82 errors, 22 warnings). None of these can be executed in the validation environment, and none is claimed.

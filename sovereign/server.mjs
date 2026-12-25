@@ -55,7 +55,8 @@ export function server(control, { operatorToken, workerToken, tokens = [], webll
       const isWorker=path.startsWith('/v1/worker/');if((role==='worker')!==isWorker)throw new Fault(403,'Role is not permitted');
       const scopeFor=(method,p)=>p.startsWith('/v1/worker/')?'worker':method==='GET'?'read':p.endsWith('/approve')||p==='/v1/keys/rotate'||p==='/v1/keys/revoke'?'approve':p.endsWith('/export')?'export':'write';
       if(!principal.scopes.has(scopeFor(req.method,path)))throw new Fault(403,'Token scope is not permitted for this route');
-      if(principal.projects&&!/^\/v1\/(status|tasks|audit|keys)(\/|$)/.test(path))throw new Fault(403,'Project-scoped tokens cannot use this route');
+      if(principal.projects&&!/^\/v1\/(status|tasks|audit)(\/|$)/.test(path))throw new Fault(403,'Project-scoped tokens cannot use this route');
+      const installationOnly=()=>{if(principal.projects)throw new Fault(403,'Installation token required for this route');};
       const projectAllowed=project=>!principal.projects||principal.projects.includes(project);
       const guardTask=id=>{const task=control.get(id);if(!projectAllowed(task.spec.project))throw new Fault(403,'Project is not permitted for this token');return task;};
       let input={};
@@ -79,12 +80,12 @@ export function server(control, { operatorToken, workerToken, tokens = [], webll
       if(req.method==='POST'&&path==='/v1/security/review')return send(200,reviewSource(input));
       const invoice=path.match(/^\/v1\/business\/invoices\/([0-9a-f-]{36})\/(approve|commit|reset-approval)$/);
       if(invoice&&req.method==='POST'){const [,id,action]=invoice;return send(200,action==='approve'?business.approve(id,input):action==='commit'?business.commit(id,input):business.resetApproval(id));}
-      if(req.method==='GET'&&path==='/v1/audit')return send(200,control.audit());
-      if(req.method==='GET'&&path==='/v1/audit/checkpoint')return send(200,control.checkpoint());
-      if(req.method==='POST'&&path==='/v1/audit/verify')return send(200,control.verifyCheckpoint(input));
-      if(req.method==='GET'&&path==='/v1/keys')return send(200,{keyId:control.keyId,publicKey:control.publicKey,registry:control.registry()});
-      if(req.method==='POST'&&path==='/v1/keys/rotate')return send(200,control.rotateKey(input));
-      if(req.method==='POST'&&path==='/v1/keys/revoke')return send(200,control.revokeKey(input.keyId,input));
+      if(req.method==='GET'&&path==='/v1/audit'){const rows=control.audit();if(!principal.projects)return send(200,rows);const projects=control.taskProjects();return send(200,rows.filter(r=>projectAllowed(projects[r.task])));}
+      if(req.method==='GET'&&path==='/v1/audit/checkpoint'){installationOnly();return send(200,control.checkpoint());}
+      if(req.method==='POST'&&path==='/v1/audit/verify'){installationOnly();return send(200,control.verifyCheckpoint(input));}
+      if(req.method==='GET'&&path==='/v1/keys'){installationOnly();return send(200,{keyId:control.keyId,publicKey:control.publicKey,registry:control.registry()});}
+      if(req.method==='POST'&&path==='/v1/keys/rotate'){installationOnly();return send(200,control.rotateKey(input));}
+      if(req.method==='POST'&&path==='/v1/keys/revoke'){installationOnly();return send(200,control.revokeKey(input.keyId,input));}
       if(req.method==='POST'&&path==='/v1/tasks'){if(!projectAllowed(input.project))throw new Fault(403,'Project is not permitted for this token');return send(201,control.create(input));}
       if(req.method==='POST'&&path==='/v1/worker/claim')return send(200,control.claim(input.modules,input.modes));
       const m=path.match(/^\/v1\/(worker\/)?tasks\/([0-9a-f-]{36})(?:\/(heartbeat|finish|approve|export|cancel|artifacts))?$/);

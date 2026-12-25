@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { createHash, randomUUID, generateKeyPairSync, createPublicKey, sign, verify } from 'node:crypto';
+import { createHash, randomUUID, generateKeyPairSync, createPublicKey, sign, verify, randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, lstatSync, chmodSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -66,6 +66,12 @@ export class Control {
     chmodSync(path, 0o600);
     this.key = readFileSync(path); this.publicKey = createPublicKey(this.key).export({ type:'spki',format:'pem' });
     this.keyId = keyId(this.publicKey);
+    const artifactKeyPath = join(directory, 'artifact.key');
+    if (!existsSync(artifactKeyPath)) writeFileSync(artifactKeyPath, randomBytes(32).toString('base64') + '\n', { mode:0o600,flag:'wx' });
+    requireThat(lstatSync(artifactKeyPath).isFile() && !lstatSync(artifactKeyPath).isSymbolicLink(), 'Artifact key must be a regular file');
+    chmodSync(artifactKeyPath, 0o600);
+    this.artifactKey = Buffer.from(readFileSync(artifactKeyPath,'utf8').trim(),'base64');
+    requireThat(this.artifactKey.length===32, 'Artifact key must be 32 bytes');
     this.registryPath = join(directory, 'keys.json');
     if (existsSync(this.registryPath)) requireThat(lstatSync(this.registryPath).isFile() && !lstatSync(this.registryPath).isSymbolicLink(), 'Trust registry must be a regular file');
     const registry = this.registry();
@@ -120,11 +126,14 @@ export class Control {
       return {name:a.name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};});
     requireThat(total<=500000&&new Set(artifacts.map(a=>a.name)).size===artifacts.length,'Duplicate names or artifact budget exceeded');
     return this.transaction(()=>{const r=this.lease(id,lease);const manifest={schema:'hackasandbox.evidence.v1',taskId:id,taskDigest:digest(JSON.parse(r.spec)),commit:JSON.parse(r.spec).commit,outcome:input.outcome,artifacts,recordedAt:this.now(),assurance:'worker-reported; content hashes verified by control plane',zkProof:{status:'not_generated'}};
-      for(const a of input.artifacts)this.db.prepare('INSERT INTO artifacts(task,name,content) VALUES(?,?,?)').run(id,a.name,a.content);
+      for(const a of input.artifacts)this.db.prepare('INSERT INTO artifacts(task,name,content) VALUES(?,?,?)').run(id,a.name,this.sealArtifact(a.content));
       const receipt={manifest,manifestDigest:digest(manifest),signature:sign(null,Buffer.from(canonical(manifest)),this.key).toString('base64'),keyId:this.keyId};
       this.db.prepare('UPDATE tasks SET state=?,receipt=?,lease=NULL,leaseUntil=NULL WHERE id=?').run(input.outcome==='succeeded'?'awaiting_approval':'failed',canonical(receipt),id);this.event(id,'evidence_recorded');return this.get(id);});
   }
-  artifacts(id) {this.row(id);return this.db.prepare('SELECT name,content FROM artifacts WHERE task=? ORDER BY name').all(id);}
+  sealArtifact(content) {const iv=randomBytes(12);const cipher=createCipheriv('aes-256-gcm',this.artifactKey,iv);const sealed=Buffer.concat([cipher.update(content,'utf8'),cipher.final()]);return 'enc:v1:'+iv.toString('base64')+':'+cipher.getAuthTag().toString('base64')+':'+sealed.toString('base64');}
+  openArtifact(stored) {if(!stored.startsWith('enc:v1:'))return stored;try{const [iv,tag,data]=stored.slice(7).split(':');const decipher=createDecipheriv('aes-256-gcm',this.artifactKey,Buffer.from(iv,'base64'));decipher.setAuthTag(Buffer.from(tag,'base64'));return Buffer.concat([decipher.update(Buffer.from(data,'base64')),decipher.final()]).toString('utf8');}catch{throw new Fault(409,'Stored artifact failed authenticated decryption');}}
+  artifacts(id) {this.row(id);return this.db.prepare('SELECT name,content FROM artifacts WHERE task=? ORDER BY name').all(id).map(r=>({name:r.name,content:this.openArtifact(r.content)}));}
+  taskProjects() {return Object.fromEntries(this.db.prepare('SELECT id,spec FROM tasks').all().map(r=>[r.id,JSON.parse(r.spec).project]));}
   cancel(id) {return this.transaction(()=>{const r=this.row(id);requireThat(['queued','running','awaiting_approval','approved'].includes(r.state),'Task cannot be cancelled',409);this.db.prepare("UPDATE tasks SET state='cancelled',lease=NULL,leaseUntil=NULL,approval=NULL WHERE id=?").run(id);this.event(id,'cancelled');return this.get(id);});}
   approve(id,input) {return this.transaction(()=>{const r=this.row(id);requireThat(r.state==='awaiting_approval','Task is not awaiting approval',409);
     const receipt=JSON.parse(r.receipt);requireThat(input.manifestDigest===receipt.manifestDigest,'Approval must bind the current manifest',409);

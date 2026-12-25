@@ -66,22 +66,28 @@ test('signed audit checkpoint detects a rewritten audit chain', t => {
   assert.equal(task.state, 'awaiting_approval');
 });
 
+const PASS = 'correct horse battery staple';
+const cleanBackup = (t, target) => t.after(() => { for (const f of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact.key']) rmSync(f, { force: true }); });
+
 test('backup and restore round-trips tasks, evidence, signing identity and audit head', t => {
   const { c, dir } = fixture(t);
   const task = evidence(c);
   const before = { tasks: c.list(), audit: c.audit(), keyId: c.keyId, publicKey: c.publicKey };
   const target = join(dir, '..', 'sovereign-backup-' + Date.now() + '.sqlite');
-  t.after(() => { for (const f of [target, target + '.manifest.json', target + '.key.pem', target + '.keys.json']) rmSync(f, { force: true }); });
-  const manifest = backup(dir, target);
-  assert.equal(manifest.schema, 'hackasandbox.backup.v1');
+  cleanBackup(t, target);
+  const manifest = backup(dir, target, { passphrase: PASS });
+  assert.equal(manifest.schema, 'hackasandbox.backup.v2');
+  assert.equal(manifest.sealed, true);
   assert.deepEqual(manifest.counts, { tasks: 1, artifacts: 1, audit: 3 });
   assert.equal(manifest.keyId, before.keyId);
-  assert.throws(() => backup(dir, target), /already exists/);
-  assert.equal(verifyBackup(target + '.manifest.json').keyId, before.keyId);
+  assert.ok(manifest.files.some(f => f.role === 'trust-registry') && manifest.files.some(f => f.role === 'signing-key' && f.sealed));
+  assert.throws(() => backup(dir, target, { passphrase: PASS }), /already exists/);
+  assert.equal(verifyBackup(target + '.manifest.json', { trusted: before.publicKey }).keyId, before.keyId);
   c.close();
   rmSync(dir, { recursive: true, force: true });
-  const restored = restore(target + '.manifest.json', dir);
+  const restored = restore(target + '.manifest.json', dir, { trusted: before.publicKey, passphrase: PASS });
   assert.deepEqual(restored.auditHead, manifest.auditHead);
+  assert.equal(restored.keyId, before.keyId);
   const reopened = new Control(dir);
   t.after(() => reopened.close());
   assert.equal(reopened.keyId, before.keyId);
@@ -91,27 +97,122 @@ test('backup and restore round-trips tasks, evidence, signing identity and audit
   assert.ok(verifyReceipt(reopened.get(task.id).receipt, reopened.registry()));
   assert.equal(verifyAuditChain(reopened.audit()).ok, true);
   assert.equal(reopened.verifyCheckpoint(reopened.checkpoint()).ok, true);
-  assert.equal(reopened.artifacts(task.id)[0].content, 'ok');
+  assert.equal(reopened.artifacts(task.id)[0].content, 'ok', 'restored artifacts decrypt with the restored artifact key');
   assert.equal(existsSync(join(dir, 'keys.json')), true);
+});
+
+test('backup seals the signing key and never trusts the key it carries', t => {
+  const { c, dir } = fixture(t);
+  evidence(c);
+  const target = join(dir, '..', 'sovereign-backup-sealed-' + Date.now() + '.sqlite');
+  cleanBackup(t, target);
+  assert.throws(() => backup(dir, target), /passphrase/i);
+  assert.equal(existsSync(target), false);
+  const manifest = backup(dir, target, { passphrase: PASS });
+  const sealed = readFileSync(target + '.signing.enc.json', 'utf8');
+  assert.ok(!sealed.includes('PRIVATE KEY'), 'the private key is never written in clear text');
+  assert.equal(existsSync(target + '.key.pem'), false);
+  assert.equal(JSON.parse(sealed).schema, 'hackasandbox.sealed.v1');
+  assert.throws(() => verifyBackup(target + '.manifest.json'), /trusted public key or trust registry is required/);
+  const other = new Control(mkdtempSync(join(tmpdir(), 'sovereign-other-')));
+  t.after(() => other.close());
+  assert.throws(() => verifyBackup(target + '.manifest.json', { trusted: other.publicKey }), /different key than the trusted key/);
+  assert.throws(() => verifyBackup(target + '.manifest.json', { trusted: other.registry() }), /not in the trusted registry/);
+  assert.throws(() => verifyBackup(target + '.manifest.json', { trusted: { keys: [{ ...c.registry().keys[0], keyId: manifest.keyId, publicKey: other.publicKey }] } }), /does not match its fingerprint/);
+  assert.equal(verifyBackup(target + '.manifest.json', { trusted: c.registry() }).keyId, manifest.keyId);
+  const revoked = c.registry();
+  revoked.keys[0].status = 'revoked';
+  assert.throws(() => verifyBackup(target + '.manifest.json', { trusted: revoked }), /revoked/);
+  assert.throws(() => restore(target + '.manifest.json', join(dir, '..', 'restore-no-anchor-' + Date.now()), { passphrase: PASS }), /trusted public key or trust registry is required/);
+  assert.throws(() => restore(target + '.manifest.json', join(dir, '..', 'restore-wrong-pass-' + Date.now()), { trusted: c.publicKey, passphrase: 'wrong passphrase here' }), /passphrase is wrong|tampered/);
+});
+
+test('restore validates the staged copy before replacing a live database', async t => {
+  const { canonical } = await import('../core.mjs');
+  const { sign } = await import('node:crypto');
+  const { c, dir } = fixture(t);
+  evidence(c);
+  const target = join(dir, '..', 'sovereign-backup-stage-' + Date.now() + '.sqlite');
+  cleanBackup(t, target);
+  backup(dir, target, { passphrase: PASS });
+  const destination = mkdtempSync(join(tmpdir(), 'sovereign-dest-'));
+  const live = new Control(destination);
+  t.after(() => { try { live.close(); } catch {} rmSync(destination, { recursive: true, force: true }); });
+  const liveTask = live.create(spec('live-project'));
+  const manifestPath = target + '.manifest.json';
+  const original = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const body = { ...original };
+  delete body.signature;
+  const forged = { ...body, auditHead: { seq: 99, hash: 'f'.repeat(64) } };
+  writeFileSync(manifestPath, JSON.stringify({ ...forged, signature: sign(null, Buffer.from(canonical(forged)), c.key).toString('base64') }));
+  assert.throws(() => restore(manifestPath, destination, { trusted: c.publicKey, passphrase: PASS, force: true }), /audit head does not match/);
+  assert.equal(live.get(liveTask.id).spec.project, 'live-project', 'the destination database survives a failed restore');
+  assert.equal(live.list().length, 1);
+  writeFileSync(manifestPath, JSON.stringify(original));
+  assert.equal(restore(manifestPath, destination, { trusted: c.publicKey, passphrase: PASS, force: true }).counts.tasks, 1);
+});
+
+test('restore replaces the destination trust registry and rejects a backup without one', async t => {
+  const { canonical } = await import('../core.mjs');
+  const { sign } = await import('node:crypto');
+  const { c, dir } = fixture(t);
+  evidence(c);
+  const target = join(dir, '..', 'sovereign-backup-registry-' + Date.now() + '.sqlite');
+  cleanBackup(t, target);
+  backup(dir, target, { passphrase: PASS });
+  const destination = mkdtempSync(join(tmpdir(), 'sovereign-registry-'));
+  const other = new Control(destination);
+  const otherKeyId = other.keyId;
+  other.close();
+  t.after(() => rmSync(destination, { recursive: true, force: true }));
+  assert.equal(JSON.parse(readFileSync(join(destination, 'keys.json'), 'utf8')).keys[0].keyId, otherKeyId);
+  restore(target + '.manifest.json', destination, { trusted: c.publicKey, passphrase: PASS, force: true });
+  const registry = JSON.parse(readFileSync(join(destination, 'keys.json'), 'utf8'));
+  assert.equal(registry.keys[0].keyId, c.keyId, 'the stale destination registry is replaced, not left in place');
+  const reopened = new Control(destination);
+  t.after(() => reopened.close());
+  assert.equal(reopened.keyId, c.keyId);
+  const manifestPath = target + '.manifest.json';
+  const original = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  const body = { ...original };
+  delete body.signature;
+  const stripped = { ...body, files: body.files.filter(f => f.role !== 'trust-registry') };
+  writeFileSync(manifestPath, JSON.stringify({ ...stripped, signature: sign(null, Buffer.from(canonical(stripped)), c.key).toString('base64') }));
+  assert.throws(() => restore(manifestPath, destination, { trusted: c.publicKey, passphrase: PASS, force: true }), /no trust registry/);
 });
 
 test('restore rejects tampered bytes and requires force to replace a live database', t => {
   const { c, dir } = fixture(t);
   evidence(c);
   const target = join(dir, '..', 'sovereign-backup-tamper-' + Date.now() + '.sqlite');
-  t.after(() => { for (const f of [target, target + '.manifest.json', target + '.key.pem', target + '.keys.json']) rmSync(f, { force: true }); });
-  backup(dir, target);
+  cleanBackup(t, target);
+  backup(dir, target, { passphrase: PASS });
   const bytes = readFileSync(target);
   bytes[bytes.length - 1] ^= 0xff;
   writeFileSync(target, bytes);
-  assert.throws(() => verifyBackup(target + '.manifest.json'), /do not match the manifest/);
-  assert.throws(() => restore(target + '.manifest.json', dir, { force: true }), /do not match the manifest/);
+  assert.throws(() => verifyBackup(target + '.manifest.json', { trusted: c.publicKey }), /do not match the manifest/);
+  assert.throws(() => restore(target + '.manifest.json', dir, { trusted: c.publicKey, passphrase: PASS, force: true }), /do not match the manifest/);
   assert.equal(c.get(c.list()[0].id).state, 'awaiting_approval', 'the live database is untouched by a failed restore');
   const clean = join(dir, '..', 'sovereign-backup-clean-' + Date.now() + '.sqlite');
-  t.after(() => { for (const f of [clean, clean + '.manifest.json', clean + '.key.pem', clean + '.keys.json']) rmSync(f, { force: true }); });
-  backup(dir, clean);
-  assert.throws(() => restore(clean + '.manifest.json', dir), /pass --force/);
-  assert.equal(restore(clean + '.manifest.json', dir, { force: true }).counts.tasks, 1);
+  cleanBackup(t, clean);
+  backup(dir, clean, { passphrase: PASS });
+  assert.throws(() => restore(clean + '.manifest.json', dir, { trusted: c.publicKey, passphrase: PASS }), /pass --force/);
+  assert.equal(restore(clean + '.manifest.json', dir, { trusted: c.publicKey, passphrase: PASS, force: true }).counts.tasks, 1);
+});
+
+test('artifact bytes are encrypted at rest with authenticated encryption', t => {
+  const { c } = fixture(t);
+  const task = c.create(spec());
+  const claim = c.claim(['coding'], ['test']);
+  c.finish(task.id, claim.lease, { outcome: 'succeeded', artifacts: [{ name: 'secret.txt', content: 'plain text evidence' }] });
+  const stored = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
+  assert.ok(stored.startsWith('enc:v1:'), 'artifact rows are stored as AES-256-GCM ciphertext');
+  assert.ok(!stored.includes('plain text evidence'), 'the plaintext is not present at rest');
+  assert.equal(c.artifacts(task.id)[0].content, 'plain text evidence');
+  const parts = stored.split(':');
+  const flipped = Buffer.from(parts[3], 'base64'); flipped[0] ^= 0xff;
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run(['enc:v1', parts[1], parts[2], flipped.toString('base64')].join(':'), task.id);
+  assert.throws(() => c.artifacts(task.id), (e) => e instanceof Fault && e.status === 409 && /authenticated decryption/.test(e.message));
 });
 
 test('orphan containers from an interrupted worker are reconciled by label and age', async () => {
@@ -203,4 +304,50 @@ test('revoked signing key blocks evidence export of an approved task', t => {
   c.revokeKey(oldKeyId2);
   assert.throws(() => c.consume(second.id, c.get(second.id).approval), /Stored evidence is incomplete or changed/);
   assert.throws(() => c.revokeKey('ed25519:0000000000000000'), (e) => e instanceof Fault && e.status === 404);
+});
+
+test('project-scoped tokens are denied on every other-project and installation route', async t => {
+  const { c } = fixture(t);
+  const operatorToken = 'o'.repeat(32), workerToken = 'w'.repeat(32), acme = 'a'.repeat(32);
+  const app = server(c, { operatorToken, workerToken, tokens: [{ id: 'acme', token: acme, role: 'operator', scopes: ['read', 'write', 'approve', 'export'], projects: ['demo'] }] });
+  await new Promise(resolve => app.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => app.close(resolve)));
+  const url = 'http://127.0.0.1:' + app.address().port;
+  const req = (path, token, body) => fetch(url + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const demoTask = await (await req('/v1/tasks', operatorToken, spec('demo'))).json();
+  const otherTask = await (await req('/v1/tasks', operatorToken, spec('other'))).json();
+  for (let i = 0; i < 2; i++) { const claim = c.claim(['coding'], ['test']); c.finish(claim.id, claim.lease, { outcome: 'succeeded', artifacts: [{ name: 'test.txt', content: 'ok' }] }); }
+  const other = await (await req('/v1/tasks/' + otherTask.id, operatorToken)).json();
+  const own = await (await req('/v1/tasks/' + demoTask.id, acme)).json();
+  const denied = [
+    ['GET', '/v1/tasks/' + otherTask.id],
+    ['GET', '/v1/tasks/' + otherTask.id + '/artifacts'],
+    ['POST', '/v1/tasks/' + otherTask.id + '/cancel', {}],
+    ['POST', '/v1/tasks/' + otherTask.id + '/approve', { manifestDigest: other.receipt.manifestDigest, decision: 'approve' }],
+    ['POST', '/v1/tasks/' + otherTask.id + '/export', { manifestDigest: other.receipt.manifestDigest, nonce: 'n' }],
+    ['GET', '/v1/keys'],
+    ['POST', '/v1/keys/rotate', {}],
+    ['GET', '/v1/audit/checkpoint'],
+    ['POST', '/v1/audit/verify', {}],
+    ['GET', '/v1/workspaces'],
+    ['GET', '/v1/business'],
+    ['GET', '/v1/integrations'],
+    ['POST', '/v1/inference', { prompt: 'hello' }],
+  ];
+  for (const [method, path, body] of denied) {
+    const response = await fetch(url + path, { method, headers: { Authorization: 'Bearer ' + acme, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    assert.equal(response.status, 403, method + ' ' + path + ' must deny a cross-project or installation route');
+  }
+  const status = await (await req('/v1/status', acme)).json();
+  assert.deepEqual(status.tasks.map(x => x.spec.project), ['demo'], 'status is filtered to the token projects');
+  const audit = await (await req('/v1/audit', acme)).json();
+  assert.ok(audit.length >= 3 && audit.every(r => r.task !== otherTask.id), 'a project-scoped token sees only its own audit rows');
+  assert.equal((await req('/v1/tasks/' + otherTask.id, operatorToken)).status, 200, 'the installation token still reaches the other project');
+  assert.equal((await req('/v1/tasks/' + demoTask.id + '/artifacts', acme)).status, 200);
+  const approved = await req('/v1/tasks/' + demoTask.id + '/approve', acme, { manifestDigest: own.receipt.manifestDigest, decision: 'approve' });
+  assert.equal(approved.status, 200);
+  const approval = (await approved.json()).approval;
+  const exported = await req('/v1/tasks/' + demoTask.id + '/export', acme, { manifestDigest: approval.manifestDigest, nonce: approval.nonce });
+  assert.equal(exported.status, 200);
+  assert.equal((await exported.json()).artifacts[0].content, 'ok');
 });

@@ -116,7 +116,7 @@ No SNARK/STARK proof is generated. A future proving adapter must identify an exa
 
 Run under a supervised local service for restart, with a private durable volume. Back up the SQLite database with a consistent SQLite backup procedure and back up the signing key separately with restricted access. Test restore before relying on the service. Signing key rotation, multi-user authentication, encrypted artifact storage, PostgreSQL migration, monitoring, TLS ingress and disaster recovery remain qualification work. Do not run multiple service replicas against this SQLite file. Coordinate one service process per signing directory.
 
-51 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles, the OpenCode transport fixture, key rotation and revocation, signed audit checkpoints, backup and restore, orphan container reconciliation and scoped project tokens. Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when these counts or the README counts disagree with the measured run.
+56 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles, the OpenCode transport fixture, key rotation and revocation, signed audit checkpoints, sealed backup and trust-anchored restore, artifact encryption at rest, orphan container reconciliation and scoped project tokens. Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when these counts or the README counts disagree with the measured run.
 
 ## Integration sequence
 
@@ -174,15 +174,16 @@ Receipts now carry the `keyId` of the signing key. The trust registry (`keys.jso
 
 `control.checkpoint()` signs the current audit head (`seq`, `hash`, `at`, `keyId`); `control.verifyCheckpoint(checkpoint, registry)` re-computes the whole audit chain and rejects a rewritten chain, an altered checkpoint, an unknown or revoked key and a checkpoint ahead of the chain. Store checkpoints outside the host to detect a full local rewrite. Routes: GET `/v1/keys`, POST `/v1/keys/rotate`, POST `/v1/keys/revoke`, GET `/v1/audit/checkpoint`, POST `/v1/audit/verify`.
 
-Backup and restore use SQLite `VACUUM INTO` and a signed manifest:
+Backup and restore use SQLite `VACUUM INTO`, a signed manifest and an external trust anchor (RC2):
 
 ```sh
+export SOVEREIGN_BACKUP_PASSPHRASE='at least 12 characters from your secret manager'
 node sovereign/backup.mjs backup sovereign/data /private/backups/sovereign-$(date +%F).sqlite
-node sovereign/backup.mjs verify /private/backups/sovereign-$(date +%F).sqlite.manifest.json
-node sovereign/backup.mjs restore /private/backups/sovereign-$(date +%F).sqlite.manifest.json sovereign/data --force
+node sovereign/backup.mjs verify /private/backups/sovereign-$(date +%F).sqlite.manifest.json --trusted /private/keys/operator-public.pem
+node sovereign/backup.mjs restore /private/backups/sovereign-$(date +%F).sqlite.manifest.json sovereign/data --trusted /private/keys/operator-public.pem --force
 ```
 
-A backup holds the database, the signing key and the trust registry, so protect it like the data directory. Restore verifies every file digest and the manifest signature, replaces stale WAL/SHM files, then checks database integrity and that the restored audit head equals the manifest. Restoring over an existing database needs `--force`.
+The manifest is signed by the source control key, but verification never uses the key carried inside the backup: `--trusted` must name a public key or trust registry obtained elsewhere, and the manifest key id must match it and must not be revoked. The signing key is sealed with scrypt and AES-256-GCM under the passphrase and is never written in clear text; restore refuses a missing or wrong passphrase. A backup always carries the trust registry and the artifact key. Restore copies the backup into a staging directory, checks integrity, audit-chain continuity, the audit head, row counts and the registry fingerprints there, and only then swaps the files into place (rolling back on error). Restoring over an existing database needs `--force`.
 
 Worker containers are labelled `hackasandbox.owner=sovereign-os`, `hackasandbox.task` and `hackasandbox.worker`. At start-up and after a failed attempt, the worker removes containers carrying the owner label that are older than the 120-minute orphan grace period (task budgets cap at 60 minutes), covering a worker killed before its own cleanup. This is host-side reconciliation, not a qualification of live Docker isolation.
 
