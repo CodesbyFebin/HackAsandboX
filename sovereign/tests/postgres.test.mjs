@@ -31,7 +31,8 @@ test('postgres migrations apply, roll back with a guard and re-apply', { skip },
   assert.deepEqual(await migrate(client), ALL);
   assert.deepEqual(await appliedMigrations(client), ALL);
   assert.deepEqual(await migrate(client), [], 'a second migrate is a no-op');
-  assert.deepEqual(await rollback(client, 1), ['003_sync_state']);
+  await assert.rejects(() => rollback(client, 1), /Refusing to drop mirrored data \(003_sync_state\) without allowDestructive/, 'the sync-state table carries fencing history');
+  assert.deepEqual(await rollback(client, 1, { allowDestructive: true }), ['003_sync_state']);
   assert.deepEqual(await rollback(client, 1), ['002_control_indexes']);
   const { rows: indexes } = await client.query("SELECT indexname FROM pg_indexes WHERE indexname = 'sovereign_tasks_state'");
   assert.equal(indexes.length, 0, 'rolling back the index migration drops the indexes');
@@ -188,4 +189,56 @@ test('a broken source audit chain is refused and a rolled-back mirror fails veri
   await syncControl(client, cleanPath);
   await rollback(client, 3, { allowDestructive: true });
   await assert.rejects(() => verifyMirror(client, cleanPath), /does not exist/);
+});
+
+test('a longer but divergent audit chain is refused by the head anchor', { skip }, async t => {
+  const client = await connect(url);
+  t.after(() => client.end());
+  await reset(client);
+  await migrate(client);
+  const first = controlFixture(t);
+  first.c.create(spec('alpha'));
+  await syncControl(client, first.sqlite);
+  const second = controlFixture(t);
+  for (let i = 0; i < 3; i++) second.c.create(spec('beta' + i));
+  assert.ok(second.c.audit().at(-1).seq > first.c.audit().at(-1).seq, 'the second chain is longer');
+  await assert.rejects(() => syncControl(client, second.sqlite), /Diverged snapshot: the previously mirrored audit head \(seq \d+\) is not in the incoming chain/);
+  const { rows } = await client.query('SELECT count(*)::int AS n FROM sovereign_tasks');
+  assert.equal(rows[0].n, 1, 'the divergent chain did not touch the mirror');
+  const { rows: state } = await client.query("SELECT source_head_hash FROM sovereign_sync_state WHERE id = 'control'");
+  assert.equal(state[0].source_head_hash, first.c.audit().at(-1).hash);
+});
+
+test('migrations and syncs share one advisory lock', { skip }, async t => {
+  const holder = await connect(url);
+  const worker = await connect(url);
+  t.after(() => Promise.all([holder.end(), worker.end()]));
+  await reset(holder);
+  await migrate(holder);
+  const { c, sqlite } = controlFixture(t);
+  c.create(spec());
+  await holder.query('BEGIN');
+  await holder.query("SELECT pg_advisory_xact_lock(hashtext('sovereign-control'))");
+  const pending = syncControl(worker, sqlite);
+  const outcome = await Promise.race([pending.then(() => 'done'), new Promise(resolve => setTimeout(() => resolve('blocked'), 300))]);
+  assert.equal(outcome, 'blocked', 'a sync waits while the shared lock is held by a schema transaction');
+  await holder.query('COMMIT');
+  const result = await pending;
+  assert.equal(result.counts.tasks.mirror, 1);
+});
+
+test('a sync verifies the snapshot it applied while the source keeps changing', { skip }, async t => {
+  const client = await connect(url);
+  t.after(() => client.end());
+  await reset(client);
+  await migrate(client);
+  const { c, sqlite } = controlFixture(t);
+  c.create(spec('seed'));
+  const writer = (async () => { for (let i = 0; i < 8; i++) { c.create(spec('w' + i)); await new Promise(resolve => setTimeout(resolve, 5)); } })();
+  const result = await syncControl(client, sqlite);
+  assert.deepEqual(result.counts.tasks, { source: result.counts.tasks.mirror, mirror: result.counts.tasks.mirror }, 'the verification matches the snapshot that was applied');
+  await writer;
+  const final = await syncControl(client, sqlite);
+  assert.deepEqual(final.counts.tasks, { source: 9, mirror: 9 });
+  assert.deepEqual(await verifyMirror(client, sqlite), final);
 });

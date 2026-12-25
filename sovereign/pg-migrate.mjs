@@ -9,8 +9,8 @@ import { canonical, verifyAuditChain } from './core.mjs';
 
 pg.types.setTypeParser(20, value => Number(value));
 
-const MIGRATION_LOCK = 'sovereign-migrations';
-const SYNC_LOCK = 'sovereign-control-sync';
+// One advisory lock serialises schema changes and mirror syncs against each other (PG04, PG08).
+const CONTROL_LOCK = 'sovereign-control';
 
 export const MIGRATIONS = [
   {
@@ -29,6 +29,7 @@ export const MIGRATIONS = [
   },
   {
     id: '003_sync_state',
+    destructive: true,
     up: `CREATE TABLE IF NOT EXISTS sovereign_sync_state(id text PRIMARY KEY, source_head_seq bigint NOT NULL, source_head_hash text NOT NULL, synced_at timestamptz NOT NULL DEFAULT now());`,
     down: `DROP TABLE IF EXISTS sovereign_sync_state;`,
   },
@@ -48,7 +49,7 @@ export async function appliedMigrations(client) {
 export async function migrate(client) {
   await client.query('BEGIN');
   try {
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [MIGRATION_LOCK]);
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [CONTROL_LOCK]);
     const applied = new Set(await appliedMigrations(client));
     const done = [];
     for (const migration of MIGRATIONS) {
@@ -67,7 +68,7 @@ export async function rollback(client, steps = 1, { allowDestructive = false } =
   if (!Number.isSafeInteger(steps) || steps < 1) throw Error('steps must be a positive integer');
   await client.query('BEGIN');
   try {
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [MIGRATION_LOCK]);
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [CONTROL_LOCK]);
     const applied = await appliedMigrations(client);
     const pending = applied.slice(-steps).reverse();
     const destructive = pending.map(id => MIGRATIONS.find(m => m.id === id)).filter(m => m?.destructive);
@@ -110,7 +111,7 @@ const auditDigest = a => sha256(canonical({ seq: a.seq, at: a.at, task: a.task, 
 export async function syncControl(client, sqlitePath) {
   await client.query('BEGIN');
   try {
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [SYNC_LOCK]);
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [CONTROL_LOCK]);
     const source = readControl(sqlitePath);
     if (!verifyAuditChain(source.audit).ok) throw Error('Source audit chain is broken; refusing to mirror it');
     const head = source.audit.at(-1) ?? { seq: 0, hash: '0'.repeat(64) };
@@ -118,7 +119,9 @@ export async function syncControl(client, sqlitePath) {
     const state = stateRows[0];
     if (state) {
       if (head.seq < state.source_head_seq) throw Error(`Stale snapshot: source audit seq ${head.seq} is behind the mirrored seq ${state.source_head_seq}`);
-      if (head.seq === state.source_head_seq && head.hash !== state.source_head_hash) throw Error('Diverged snapshot: source audit head differs from the mirrored head at the same seq');
+      // A longer chain is only accepted when it still contains the head that was mirrored last time.
+      const anchor = source.audit.find(entry => entry.seq === state.source_head_seq);
+      if (!anchor || anchor.hash !== state.source_head_hash) throw Error(`Diverged snapshot: the previously mirrored audit head (seq ${state.source_head_seq}) is not in the incoming chain`);
     }
     for (const t of source.tasks) {
       await client.query(`INSERT INTO sovereign_tasks(id, spec, state, created, deadline, lease, lease_until, receipt, approval)
@@ -141,14 +144,19 @@ export async function syncControl(client, sqlitePath) {
     await client.query('DELETE FROM sovereign_audit WHERE seq <> ALL($1::bigint[])', [source.audit.map(a => a.seq)]);
     await client.query(`INSERT INTO sovereign_sync_state(id, source_head_seq, source_head_hash, synced_at) VALUES ('control',$1,$2,now())
       ON CONFLICT(id) DO UPDATE SET source_head_seq=EXCLUDED.source_head_seq, source_head_hash=EXCLUDED.source_head_hash, synced_at=now()`, [head.seq, head.hash]);
+    const result = await verifyAgainst(client, source);
     await client.query('COMMIT');
+    return result;
   } catch (e) { await client.query('ROLLBACK'); throw e; }
-  return verifyMirror(client, sqlitePath);
 }
 
 // Content-level check: every task row, every artifact body and every audit row must match the source exactly.
 export async function verifyMirror(client, sqlitePath) {
-  const source = readControl(sqlitePath);
+  return verifyAgainst(client, readControl(sqlitePath));
+}
+
+// Same check against an already captured snapshot, so a sync verifies exactly the state it applied.
+export async function verifyAgainst(client, source) {
   const counts = {};
   for (const [name, table] of [['tasks', 'sovereign_tasks'], ['artifacts', 'sovereign_artifacts'], ['audit', 'sovereign_audit']]) {
     const { rows } = await client.query(`SELECT count(*)::int AS n FROM ${table}`);

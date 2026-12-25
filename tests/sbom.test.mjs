@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildBom, parseLockfile } from '../scripts/sbom.mjs';
+import { buildBom, parseLockfile, parseSnapshots, validateBom } from '../scripts/sbom.mjs';
 
 const lockfile = readFileSync('pnpm-lock.yaml', 'utf8');
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -38,4 +38,44 @@ test('docs/sbom.cdx.json matches the lockfile', () => {
   const committed = readFileSync('docs/sbom.cdx.json', 'utf8');
   const regenerated = JSON.stringify(buildBom({ lockfile, packageJson }), null, 2) + '\n';
   assert.equal(committed, regenerated, 'run node scripts/sbom.mjs --write after changing dependencies');
+});
+
+test('the BOM carries a dependency graph that only references listed components', () => {
+  const bom = buildBom({ lockfile, packageJson });
+  assert.equal(bom.dependencies.length, bom.components.length, 'every component has a dependency entry');
+  const refs = new Set(bom.components.map(c => c.purl));
+  for (const d of bom.dependencies) {
+    assert.ok(refs.has(d.ref));
+    for (const dep of d.dependsOn) assert.ok(refs.has(dep), 'dependsOn must be a listed component: ' + dep);
+  }
+  const next = bom.dependencies.find(d => d.ref === 'pkg:npm/next@16.4.2');
+  assert.ok(next.dependsOn.length >= 5, 'a known package lists its dependencies');
+  assert.ok(bom.dependencies.some(d => d.dependsOn.length > 0), 'the graph is not empty');
+  assert.equal(validateBom(bom), true);
+});
+
+test('lockfile parsing fails closed on entries it cannot read', () => {
+  const broken = lockfile.replace(/^( {2}'?@alloc\/quick-lru@5\.2\.0'?:)\n(?: {4}.*\n)*? {4}resolution: \{integrity: [^}]+\}\n/m, '$1\n');
+  assert.throws(() => parseLockfile(broken), /no integrity hash/);
+  assert.throws(() => parseLockfile('\npackages:\n  not-a-valid-key:\n    resolution: {integrity: sha512-AAAA}\n'), /Unreadable lockfile key|no integrity hash/);
+  assert.throws(() => parseLockfile('lockfileVersion: 9\n'), /no packages section/);
+  const badSnapshot = lockfile.replace(/^snapshots:\n/m, 'snapshots:\n  broken-entry\n');
+  assert.throws(() => parseSnapshots(badSnapshot), /Unreadable lockfile snapshot/);
+});
+
+test('the CycloneDX validator rejects malformed BOMs', () => {
+  const bom = buildBom({ lockfile, packageJson });
+  const clone = () => JSON.parse(JSON.stringify(bom));
+  assert.throws(() => validateBom({ ...clone(), specVersion: '1.4' }), /specVersion/);
+  assert.throws(() => validateBom({ ...clone(), bomFormat: 'SPDX' }), /bomFormat/);
+  const badPurl = clone(); badPurl.components[0].purl = 'pkg:generic/foo@1';
+  assert.throws(() => validateBom(badPurl), /bad purl/);
+  const badHash = clone(); badHash.components[0].hashes[0].content = 'zz';
+  assert.throws(() => validateBom(badHash), /hash content/);
+  const dup = clone(); dup.components.push({ ...dup.components[0] });
+  assert.throws(() => validateBom(dup), /duplicate purl/);
+  const missingDep = clone(); missingDep.dependencies[0].dependsOn = ['pkg:npm/not-a-component@1.0.0'];
+  assert.throws(() => validateBom(missingDep), /dependsOn ref is not a component/);
+  const shortDeps = clone(); shortDeps.dependencies.pop();
+  assert.throws(() => validateBom(shortDeps), /dependencies must list every component/);
 });

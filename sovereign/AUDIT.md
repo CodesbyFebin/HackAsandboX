@@ -313,3 +313,36 @@ The six source-level findings were reproduced against the PostgreSQL mirror and 
 ### Still open
 
 Rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes execution, three-browser QA, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance and disaster-recovery evidence. SQLite remains the runtime store; PostgreSQL is a fenced, content-verified mirror.
+
+## Ultimate 5.0 MAX RC6A — PostgreSQL findings PG07–PG10 and SBOM findings SB01–SB02 (26 December 2026)
+
+RC5 Final was re-verified first: 147 tests passed at commit 0c664a1 with both CI jobs green.
+
+### PostgreSQL findings closed
+
+| ID | Fix | Test |
+|---|---|---|
+| PG07 | a longer chain is only accepted when it still contains the head that was mirrored last time: the incoming audit row at the mirrored seq must carry the mirrored hash | a second control with a longer but different chain is refused as diverged and leaves the mirror untouched |
+| PG08 | schema changes and mirror syncs now take one shared advisory lock (`sovereign-control`) instead of two different keys | a sync blocks while a schema transaction holds the lock, then completes |
+| PG09 | sync verifies the mirror inside its own transaction against the snapshot it applied, before commit; `verifyMirror` keeps reading a fresh snapshot for out-of-band checks | a sync racing a writer still reports a consistent result and the next sync converges |
+| PG10 | `003_sync_state` is marked destructive, so rolling it back (and losing fencing history) needs `allowDestructive` | guarded rollback of the sync-state table fails closed |
+
+### SBOM findings closed (SB01, SB02)
+
+- SB01: lockfile parsing fails closed. Every package entry must have a readable key and an integrity hash, every snapshot entry must parse, and an unreadable entry throws instead of being skipped. Peer-suffixed snapshot keys (`next@16.4.2(@babel/core@…)`) are now parsed correctly.
+- SB02: the BOM carries a `dependencies` graph parsed from the lockfile snapshots (1662 edges across 889 components) and `validateBom` enforces CycloneDX 1.5 structure: format, spec version, component type/name/version, npm purl shape, unique purls, SHA-256/384/512 hex hashes of the right length, one dependency entry per component, and every `dependsOn` ref must be a listed component. `buildBom` runs the validator before returning.
+- SB03 remains open: the inventory covers npm packages only; Python, container images, model weights and native binaries are not yet in the BOM.
+
+### Checked in RC6A
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 153 tests: 141 passed, 12 PostgreSQL tests skipped |
+| JS/TS tests with `SOVEREIGN_PG_URL` set | 153 passed, 0 skipped |
+| `npm run lint` (whole repository, `--max-warnings 0`) | 0 problems |
+| `node scripts/sbom.mjs --check` | current, 889 components, 1662 dependency edges |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit | passed |
+
+### Still open
+
+PostgreSQL as a runtime backend, rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes, three-browser QA, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance, disaster recovery, and the non-npm part of the SBOM (SB03).
