@@ -216,3 +216,39 @@ Fixed in full: every `lib/*.ts` module, every API route (`app/api/*`, `app/mcp/r
 ### Not done (external or too large for this environment)
 
 Real rootless Docker isolation, offline GGUF inference, OIDC, PostgreSQL, Kubernetes, Chromium/Firefox/WebKit browser CI, native zkVM proofs, MeTaBoss and MetaPen connectors, CycloneDX SBOM and signed provenance, performance and disaster-recovery qualification. None of these can be executed in this validation environment (no Docker daemon, no model weights, no identity provider, no cluster, no browser farm) and none is claimed.
+
+## Ultimate 5.0 MAX RC4 Final — zero legacy lint (26 December 2026)
+
+The 25 remaining findings were all in `app/hub.tsx`. They are now resolved without disabling a rule.
+
+| Change | Detail |
+|---|---|
+| Discriminated union for the event list | `HubEvent` (catalog and hosted events share one normalized shape) and `ModalState` (event, delete, skill, project or a bare dialog type) are unions, so `modal.event` is only reachable after a `type === "event"` check |
+| Typed ingestion boundaries | `refresh()` parses the API payload into `Rec[]`, `HostedRecord[]`, `Showcase[]`, `DiscoveredEvent[]`, `HubUser` and `HubSync`; hosted records are normalized with defaults before they enter the list |
+| Typed records | `Rec.body` is `RecBody` (`name`, `idea`, `repo`, `files`, `eventId`, `description`, `url`) instead of `any`; `WorkspaceProject` in `app/hacksandbox.tsx` matches |
+| Pure helpers extracted | `lib/hub-events.ts` holds `eventStatus`, `filterEvents`, `sortEvents` and `viewFromHash`; the component calls them |
+| Render purity | the current time is captured into `loadedAt` when the payload arrives instead of calling `Date.now()` during render |
+| Effect rules | `toast` and `refresh` are `useCallback` values, the mount fetch is deferred out of the effect body and `refresh` is in the dependency list |
+| Navigation | `go()` uses `window.history.pushState` instead of assigning `location.hash` |
+
+### Added in RC4 Final
+
+- `tests/hub-events.test.mjs`: four regression tests for event status at the start/end boundary, query/category/status/saved filtering, deadline and start sorting without mutating the input, and hash-to-view navigation (including prototype keys).
+- CI now runs `npm run lint` (`eslint . --max-warnings 0`) after the Sovereign lint gate, and the `lint` script itself carries `--max-warnings 0`.
+
+### Checked in RC4 Final
+
+| Check | Result |
+|---|---|
+| JS/TS tests | 135 passed, 0 failed (73 Sovereign, 62 portal) |
+| `tsc --noEmit` | passed |
+| `npm run lint` (whole repository, `--max-warnings 0`) | 0 problems |
+| `eslint sovereign --max-warnings 0` | passed |
+| `npm run build`, Pages build and check | passed |
+| Python kit | 13 passed, 1 skipped (Docker-dependent) |
+| `node scripts/test-evidence.mjs --check` | passed |
+| `node scripts/vendor-manifest.mjs --check` | passed |
+
+### Still open
+
+RC5 and RC6 (rootless Docker isolation, crash recovery, offline GGUF inference, OIDC, PostgreSQL, Kubernetes, three-browser QA, performance benchmarks, native zkVM, MeTaBoss/MetaPen/AirZk/AgentGit/GitDrive/KeraLLM connectors, CycloneDX SBOM, signed provenance, disaster recovery) are not implemented and cannot be executed in this environment; none is claimed.

@@ -16,7 +16,7 @@ This is an experimental control-plane slice with an offline repository-test work
 
 ## Tested evidence and proof boundaries
 
-The original 92-test release included 39 Sovereign tests, not just portal checks. The expanded suite now has **131 JS/TS tests**, including **73 Sovereign tests** covering queue persistence, lease expiry/fencing, approval replay rejection, Ed25519 wrong-key/tamper detection, actual artifact bytes, workspace revisions, opaque artifact transport, key rotation and revocation, signed audit checkpoints, trust-anchored sealed backups, AAD-bound artifact encryption with key rotation and migration, transactional signing-key rotation, orphan container reconciliation, project-scoped tokens and adversarial interruption tests. Run the exact CI command:
+The original 92-test release included 39 Sovereign tests, not just portal checks. The expanded suite now has **135 JS/TS tests**, including **73 Sovereign tests** covering queue persistence, lease expiry/fencing, approval replay rejection, Ed25519 wrong-key/tamper detection, actual artifact bytes, workspace revisions, opaque artifact transport, key rotation and revocation, signed audit checkpoints, trust-anchored sealed backups, AAD-bound artifact encryption with key rotation and migration, transactional signing-key rotation, orphan container reconciliation, project-scoped tokens, adversarial interruption tests and hub event-filter helpers. Run the exact CI command:
 
 ```sh
 node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs

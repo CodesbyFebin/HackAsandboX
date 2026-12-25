@@ -2,7 +2,7 @@
 import {CodeAssistant,CloudWorkspaces} from "./platform-additions";
 import {useState} from "react";
 import {ArrowUpRight,Download,Terminal,ShieldCheck,Box,Code2,CheckCircle2,ExternalLink} from "lucide-react";
-export type WorkspaceProject={id:string;body:{name:string;files:Record<string,string>}};
+export type WorkspaceProject={id:string;body:{name?:string;files?:Record<string,string>}};
 export function Hacksandbox({projects,onCreate,onNavigate}: {projects:WorkspaceProject[];onCreate:(entry:WorkspaceProject)=>Promise<void>;onNavigate:(view:string)=>void}){
  const [tab,setTab]=useState("sandboxes"),[projectId,setProjectId]=useState("");
  const chosen=projects.find(p=>p.id===projectId);
