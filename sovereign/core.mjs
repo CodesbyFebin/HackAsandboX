@@ -167,6 +167,7 @@ export class Control {
   writeArtifactKeys() {const tmp=this.artifactKeysPath+'.tmp';writeFileSync(tmp,JSON.stringify(this.artifactKeys,null,2)+'\n',{mode:0o600});renameSync(tmp,this.artifactKeysPath);}
   artifactKeyEntry(id) {return this.artifactKeys.keys.find(k=>k.keyId===id);}
   sealArtifact(task,name,content) {
+    requireThat(/^[0-9a-f-]{36}$/.test(task)&&/^[a-zA-Z0-9_.-]{1,120}$/.test(name),'Artifact identifier is not safe for authenticated binding');
     const entry=this.artifactKeyEntry(this.artifactKeys.active),key=Buffer.from(entry.key,'base64'),iv=randomBytes(12);
     const aad=Buffer.from('hackasandbox.artifact.v2|'+task+'|'+name+'|'+entry.keyId);
     const cipher=createCipheriv('aes-256-gcm',key,iv);cipher.setAAD(aad);
@@ -174,8 +175,10 @@ export class Control {
     return 'enc:v2:'+entry.keyId+':'+iv.toString('base64')+':'+cipher.getAuthTag().toString('base64')+':'+sealed.toString('base64');
   }
   openArtifact(task,name,stored) {
+    if (typeof stored!=='string'||typeof task!=='string'||typeof name!=='string') throw new Fault(409,'Stored artifact failed authenticated decryption');
     if (stored.startsWith('enc:v1:')) return this.openLegacyArtifact(stored);
     if (!stored.startsWith('enc:v2:')) throw new Fault(409,'Unencrypted artifact content rejected; run the artifact migration');
+    if (!/^[0-9a-f-]{36}$/.test(task)||!/^[a-zA-Z0-9_.-]{1,120}$/.test(name)||stored.split(':').length!==6) throw new Fault(409,'Stored artifact failed authenticated decryption');
     try {
       const [keyRef,iv,tag,data]=stored.slice(7).split(':');
       const entry=this.artifactKeyEntry(keyRef); if(!entry) throw Error('unknown artifact key');

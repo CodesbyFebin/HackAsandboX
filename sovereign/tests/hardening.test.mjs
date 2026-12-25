@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Control, Fault, keyId, verifyReceipt, verifyAuditChain, validateTrustRegistry } from '../core.mjs';
@@ -484,4 +484,153 @@ test('key ids carry the full fingerprint and legacy short ids still resolve', t 
   assert.equal(verifyReceipt({ ...receipt, keyId: short }, legacyRegistry), true);
   assert.equal(verifyReceipt({ ...receipt, keyId: short }, c.registry()), true);
   assert.equal(verifyReceipt({ ...receipt, keyId: 'ed25519:0000000000000000' }, c.registry()), false);
+});
+
+test('interrupted artifact migration rolls back and resumes', t => {
+  const { c } = fixture(t);
+  const task = c.create(spec()), claim = c.claim(['coding'], ['test']);
+  c.finish(task.id, claim.lease, { outcome: 'succeeded', artifacts: [{ name: 'a.txt', content: 'alpha' }, { name: 'b.txt', content: 'beta' }] });
+  c.db.prepare('UPDATE artifacts SET content=? WHERE name=?').run('plain a', 'a.txt');
+  c.db.prepare('UPDATE artifacts SET content=? WHERE name=?').run('plain b', 'b.txt');
+  const real = c.sealArtifact.bind(c);
+  let calls = 0;
+  c.sealArtifact = (...args) => { if (++calls === 2) throw Error('simulated crash'); return real(...args); };
+  assert.throws(() => c.migrateArtifacts(), /simulated crash/);
+  const rows = c.db.prepare('SELECT content FROM artifacts ORDER BY name').all();
+  assert.ok(rows.every(r => !r.content.startsWith('enc:v2:')), 'a failed migration leaves every row unchanged');
+  c.sealArtifact = real;
+  assert.equal(c.migrateArtifacts(), 2);
+  assert.deepEqual(c.artifacts(task.id).map(x => x.content), ['plain a', 'plain b']);
+});
+
+test('an uncommitted migration write leaves the database consistent on reopen', async t => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { c, dir } = fixture(t);
+  const task = evidence(c);
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run('plain before crash', task.id);
+  c.close();
+  const raw = new DatabaseSync(join(dir, 'control.sqlite'));
+  raw.exec('BEGIN IMMEDIATE');
+  raw.prepare('UPDATE artifacts SET content=? WHERE task=?').run('half written', task.id);
+  raw.close();
+  const reopened = new Control(dir);
+  t.after(() => reopened.close());
+  assert.equal(reopened.artifacts(task.id)[0].content, 'plain before crash');
+  assert.ok(reopened.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:'));
+});
+
+test('an interrupted artifact key rotation leaves rows readable and re-encrypts on retry', t => {
+  const { c } = fixture(t);
+  const task = evidence(c);
+  const original = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
+  const previous = c.artifacts.active;
+  const real = c.sealArtifact.bind(c);
+  let calls = 0;
+  c.sealArtifact = (...args) => { if (++calls === 1) throw Error('simulated crash'); return real(...args); };
+  assert.throws(() => c.rotateArtifactKey(), /simulated crash/);
+  c.sealArtifact = real;
+  assert.equal(c.artifactKeys.active === previous, false, 'the new key is active after the crash');
+  assert.equal(c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content, original, 'the re-encryption transaction rolled back');
+  assert.equal(c.artifacts(task.id)[0].content, 'ok', 'rows sealed with the retired key remain readable');
+  const retried = c.rotateArtifactKey();
+  assert.equal(retried.reencrypted, 1);
+  assert.ok(c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:' + retried.keyId + ':'));
+});
+
+test('a row written under a retired artifact key stays readable and is re-encrypted', t => {
+  const { c } = fixture(t);
+  const task = evidence(c);
+  const oldCiphertext = c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content;
+  const rotated = c.rotateArtifactKey();
+  c.db.prepare('UPDATE artifacts SET content=? WHERE task=?').run(oldCiphertext, task.id);
+  assert.ok(oldCiphertext.startsWith('enc:v2:' + rotated.previousKeyId + ':'));
+  assert.equal(c.artifacts(task.id)[0].content, 'ok');
+  assert.equal(c.reencryptArtifacts(), 1);
+  assert.ok(c.db.prepare('SELECT content FROM artifacts WHERE task=?').get(task.id).content.startsWith('enc:v2:' + rotated.keyId + ':'));
+});
+
+test('a backup taken after several key rotations restores and decrypts', t => {
+  const { c, dir } = fixture(t);
+  const task = evidence(c);
+  c.rotateKey(); c.rotateKey();
+  c.rotateArtifactKey(); c.rotateArtifactKey();
+  const target = join(dir, '..', 'sovereign-backup-rotated-' + Date.now() + '.sqlite');
+  cleanBackup(t, target);
+  const manifest = backup(dir, target, { passphrase: PASS });
+  const pinned = c.publicKey;
+  assert.equal(manifest.keyId, c.keyId);
+  c.close();
+  rmSync(dir, { recursive: true, force: true });
+  restore(target + '.manifest.json', dir, { trusted: pinned, passphrase: PASS });
+  const reopened = new Control(dir);
+  t.after(() => reopened.close());
+  assert.equal(reopened.keyId, manifest.keyId);
+  assert.equal(reopened.artifacts(task.id)[0].content, 'ok');
+  assert.ok(verifyReceipt(reopened.get(task.id).receipt, reopened.registry()));
+  assert.equal(reopened.registry().keys.filter(k => k.status === 'retired').length, 2);
+  assert.equal(reopened.artifactKeys.keys.length, 3);
+  assert.equal(reopened.verifyCheckpoint(reopened.checkpoint()).ok, true);
+});
+
+test('a backup verifies only against the pinned key that signed it', t => {
+  const { c, dir } = fixture(t);
+  evidence(c);
+  const oldKey = c.publicKey;
+  const first = join(dir, '..', 'sovereign-backup-pin-a-' + Date.now() + '.sqlite');
+  cleanBackup(t, first);
+  backup(dir, first, { passphrase: PASS });
+  const rotated = c.rotateKey();
+  const second = join(dir, '..', 'sovereign-backup-pin-b-' + Date.now() + '.sqlite');
+  cleanBackup(t, second);
+  backup(dir, second, { passphrase: PASS });
+  assert.equal(verifyBackup(first + '.manifest.json', { trusted: oldKey }).keyId, keyId(oldKey));
+  assert.throws(() => verifyBackup(first + '.manifest.json', { trusted: c.publicKey }), /different key than the trusted key/);
+  assert.throws(() => verifyBackup(second + '.manifest.json', { trusted: oldKey }), /different key than the trusted key/);
+  assert.equal(verifyBackup(second + '.manifest.json', { trusted: c.publicKey }).keyId, rotated.keyId);
+  assert.equal(verifyBackup(first + '.manifest.json', { trusted: c.registry() }).keyId, keyId(oldKey));
+  assert.equal(verifyBackup(second + '.manifest.json', { trusted: c.registry() }).keyId, rotated.keyId);
+});
+
+test('artifact identifiers and malformed ciphertext are rejected', t => {
+  const { c } = fixture(t);
+  const task = evidence(c);
+  assert.throws(() => c.sealArtifact(task.id, 'a|b', 'x'), /not safe for authenticated binding/);
+  assert.throws(() => c.sealArtifact('not-a-uuid', 'a.txt', 'x'), /not safe for authenticated binding/);
+  for (const bad of ['enc:v2', 'enc:v2:', 'enc:v2:::', 'enc:v2:aes256-x:a:b:c', 'enc:v3:abc', 'plaintext', '']) {
+    assert.throws(() => c.openArtifact(task.id, 'test.txt', bad), (e) => e instanceof Fault && e.status === 409, bad);
+  }
+  const next = c.create(spec()), claim = c.claim(['coding'], ['test']);
+  assert.throws(() => c.finish(next.id, claim.lease, { outcome: 'succeeded', artifacts: [{ name: 'a|b', content: 'x' }] }), /Invalid artifact name/);
+});
+
+test('key files and backups are written with restrictive permissions', t => {
+  const { dir } = fixture(t);
+  const mode = path => statSync(path).mode & 0o777;
+  assert.equal(mode(join(dir, 'signing.pem')), 0o600);
+  assert.equal(mode(join(dir, 'keys.json')), 0o600);
+  assert.equal(mode(join(dir, 'artifact-keys.json')), 0o600);
+  chmodSync(join(dir, 'signing.pem'), 0o644);
+  const reopened = new Control(dir);
+  t.after(() => reopened.close());
+  assert.equal(mode(join(dir, 'signing.pem')), 0o600, 'a loose key mode is tightened when the control plane opens');
+  const target = join(dir, '..', 'sovereign-backup-perm-' + Date.now() + '.sqlite');
+  cleanBackup(t, target);
+  backup(dir, target, { passphrase: PASS });
+  for (const file of [target, target + '.manifest.json', target + '.signing.enc.json', target + '.keys.json', target + '.artifact-keys.json']) assert.equal(mode(file), 0o600, file);
+});
+
+test('revoked, malformed and substituted trust registries fail closed', t => {
+  const { c, dir } = fixture(t);
+  const receipt = evidence(c).receipt;
+  const registry = c.registry();
+  const revoked = JSON.parse(JSON.stringify(registry));
+  revoked.keys[0].status = 'revoked'; revoked.keys[0].revokedAt = 1;
+  assert.equal(verifyReceipt(receipt, revoked), false);
+  assert.equal(c.verifyCheckpoint(c.checkpoint(), revoked).reason, 'untrusted_or_revoked_key');
+  const substituted = JSON.parse(JSON.stringify(registry));
+  substituted.keys[0].publicKey = registry.keys[0].publicKey.replace('A', 'B');
+  assert.equal(verifyReceipt(receipt, substituted), false);
+  for (const bad of [null, {}, { schema: 'hackasandbox.trust.v1', keys: 'x' }, { schema: 'other', keys: [] }]) assert.throws(() => validateTrustRegistry(bad), /Trust registry/);
+  writeFileSync(join(dir, 'keys.json'), JSON.stringify({ schema: 'hackasandbox.trust.v1', keys: [{ keyId: registry.keys[0].keyId, publicKey: registry.keys[0].publicKey, status: 'weird' }] }));
+  assert.throws(() => new Control(dir), /invalid key id, public key or status/);
 });

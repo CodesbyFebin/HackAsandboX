@@ -6,7 +6,7 @@ export function Hacksandbox({projects,onCreate,onNavigate}: {projects:any[];onCr
  const [tab,setTab]=useState("sandboxes"),[projectId,setProjectId]=useState("");
  const chosen=projects.find(p=>p.id===projectId);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
- async function create(){setBusy(true);setError("");try{const r=await fetch('/hacksandbox/template.json');if(!r.ok)throw Error('Starter unavailable');await onCreate(await r.json())}catch(e:any){setError(e.message)}finally{setBusy(false)}}
+ async function create(){setBusy(true);setError("");try{const r=await fetch('/hacksandbox/template.json');if(!r.ok)throw Error('Starter unavailable');await onCreate(await r.json())}catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}}
  function exportProject(p:any){const url=URL.createObjectURL(new Blob([JSON.stringify({name:p.body.name,files:p.body.files},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='hacksandbox-'+p.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  return <section className="hacksandbox-page">
  <div className="combined-heading"><div><span className="eyebrow">HACKASANDBOX</span><h2>One place to find, build and ship.</h2><p>Your saved projects connect discovery, coding assistance, local execution and submission evidence.</p></div><div><button className="secondary" onClick={()=>onNavigate('discover')}>Find a hackathon</button><button className="secondary" onClick={()=>onNavigate('workspace')}>Open my projects</button></div></div>

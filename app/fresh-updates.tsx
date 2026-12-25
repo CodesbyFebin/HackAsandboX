@@ -5,9 +5,9 @@ import {UPDATE_SOURCES,isRecent,type UpdateItem} from '../lib/feed-sources';
 const when=(s:string|null)=>s?new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST':'Not checked yet';
 export function FreshUpdates(){
  const [data,setData]=useState<any>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[q,setQ]=useState(''),[category,setCategory]=useState('All sources'),[recent,setRecent]=useState(false),[expanded,setExpanded]=useState(false),[sourceId,setSourceId]=useState('');
- async function load(){try{const r=await fetch('/api/updates',{cache:'no-store'});const d:any=await r.json();if(!r.ok)throw Error(d.error||'Updates unavailable');setData(d);setError('')}catch(e:any){setError(e.message)}finally{setLoading(false)}}
+ async function load(){try{const r=await fetch('/api/updates',{cache:'no-store'});const d:any=await r.json();if(!r.ok)throw Error(d.error||'Updates unavailable');setData(d);setError('')}catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setLoading(false)}}
  useEffect(()=>{load();const id=setInterval(()=>{if(document.visibilityState==='visible')load()},60000);return()=>clearInterval(id)},[]);
- async function refresh(){setBusy(true);try{const r=await fetch('/api/refresh',{method:'POST'});const d:any=await r.json();await load();if(!r.ok)throw Error(d.error||'Some sources could not refresh; previous data remains available.')}catch(e:any){setError(e.message)}finally{setBusy(false)}}
+ async function refresh(){setBusy(true);try{const r=await fetch('/api/refresh',{method:'POST'});const d:any=await r.json();await load();if(!r.ok)throw Error(d.error||'Some sources could not refresh; previous data remains available.')}catch(e){setError(e instanceof Error?e.message:'Request failed')}finally{setBusy(false)}}
  const feeds=data?.feeds||UPDATE_SOURCES.map(source=>({...source,status:'never-run',items:[],checkedAt:null,lastSuccess:null}));
  const items:UpdateItem[]=(data?.items||[]).filter((item:UpdateItem)=>(!recent||isRecent(item))&&(category==='All sources'||item.category===category)&&(!sourceId||item.sourceId===sourceId)&&`${item.title} ${item.summary} ${item.source}`.toLowerCase().includes(q.toLowerCase()));
  return <section className="fresh-updates">

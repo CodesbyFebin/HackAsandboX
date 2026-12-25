@@ -171,3 +171,48 @@ Eight new Sovereign tests: ciphertext substitution between tasks and file names,
 ### Not done in RC3
 
 Legacy lint remediation (82 errors, 22 warnings) was not attempted: the `no-explicit-any` debt sits in dense React components and needs real data types, and a rushed sweep risked breaking the build. Browser QA (Chromium, Firefox, WebKit), SBOM and signed build provenance, live rootless Docker isolation and crash recovery, offline model inference, OIDC, PostgreSQL, Kubernetes, zkVM proofs and MeTaBoss/MetaPen connectors are all still open; none is claimed.
+
+## Ultimate 5.0 MAX RC4 (partial) — adversarial qualification tests and lint remediation (26 December 2026)
+
+RC3 was re-verified before extending it: 122/122 JS/TS tests passed at commit 08c2326 on Node v24.24.0.
+
+### Added: nine adversarial qualification tests
+
+| Area | Test |
+|---|---|
+| Interrupted migration | a sealing failure part-way through `migrateArtifacts()` rolls the transaction back and the retry migrates every row; an uncommitted write from another connection leaves the database consistent on reopen |
+| Interrupted key rotation | a crash between the registry write and the re-encryption leaves the new key active, rows readable under the retired key, and the retry re-encrypts them |
+| Concurrent write during rotation | a row sealed under the retired key stays readable and is re-encrypted by `reencryptArtifacts()` |
+| Backup after several rotations | two signing rotations and two artifact rotations, then backup, restore and reopen: receipts verify, artifacts decrypt, checkpoint verifies |
+| Pinned trust anchor | a backup verifies only against the key that signed it; a rotated key and a registry with both keys behave as expected |
+| Identifier ambiguity | `sealArtifact` rejects a task id or file name outside the safe charset, so the AAD delimiter cannot be injected; malformed `enc:v2:` values are rejected with 409 |
+| Key file permissions | signing key, trust registry, artifact key registry and every backup sidecar are written 0600; a loose key mode is tightened when the control plane opens |
+| Registry substitution | revoked, substituted and malformed registries fail closed; a registry with an unknown status is rejected on open |
+
+The control plane also rejects a stored artifact whose task id, name or ciphertext shape does not match the `enc:v2:` format.
+
+### Legacy lint remediation (partial)
+
+| Before | After |
+|---|---|
+| 82 errors, 22 warnings | 45 errors, 1 warning |
+| — | fixed: 21 unused variables and imports, 1 `prefer-const`, 36 `no-explicit-any`, 15 `catch(e:any)` handlers |
+
+Fixed in full: every `lib/*.ts` module and every API route (`app/api/*`, `app/mcp/route.ts`). Remaining, all in the React components: 39 `no-explicit-any` (state and response types in `app/hub.tsx`, `app/platform-additions.tsx`, `app/fresh-updates.tsx`, `app/hacksandbox.tsx`) and 7 React-hook findings (`set-state-in-effect` ×3, `purity` ×2, `immutability` ×1, `exhaustive-deps` ×1) that need component restructuring rather than a type change.
+
+### Checked in RC4 (partial)
+
+| Check | Result |
+|---|---|
+| JS/TS tests | 131 passed, 0 failed (73 Sovereign, 58 portal) |
+| `tsc --noEmit` | passed |
+| `eslint sovereign --max-warnings 0` | passed |
+| `npm run build`, Pages build and check | passed |
+| Python kit | 13 passed, 1 skipped (Docker-dependent) |
+| `node scripts/test-evidence.mjs --check` | passed |
+| `node scripts/vendor-manifest.mjs --check` | passed |
+| `eslint .` | 45 errors, 1 warning |
+
+### Not done (external or too large for this environment)
+
+Real rootless Docker isolation, offline GGUF inference, OIDC, PostgreSQL, Kubernetes, Chromium/Firefox/WebKit browser CI, native zkVM proofs, MeTaBoss and MetaPen connectors, CycloneDX SBOM and signed provenance, performance and disaster-recovery qualification. None of these can be executed in this validation environment (no Docker daemon, no model weights, no identity provider, no cluster, no browser farm) and none is claimed.
