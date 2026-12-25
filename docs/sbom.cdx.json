@@ -5035,6 +5035,18 @@
     },
     {
       "type": "library",
+      "name": "ajv-formats",
+      "version": "3.0.1",
+      "purl": "pkg:npm/ajv-formats@3.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f2252a979d04511fae51c7514371c3a9ae84572a3776870bf20e5627714d7169aeeb621b90652e7bfa44c8b056f1518a2ae7133e0a9e92ce1f214d43038ca8c1"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "ajv-keywords",
       "version": "5.1.0",
       "purl": "pkg:npm/ajv-keywords@5.1.0",
@@ -8906,6 +8918,30 @@
         {
           "alg": "SHA-512",
           "content": "40ff3c0402af31a9bfdcdc47eaf8f6a36d51e8c8f165401dea7970012fe99c6bcdf4854ba1c2c7c46608cc5860e9f510fb9b61e8fe1dbf8796f635f70d2223ec"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "playwright",
+      "version": "1.66.1",
+      "purl": "pkg:npm/playwright@1.66.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "75cf49322d6650f4e7d2534a9312d940115b155de9536c498e308ac7a98d8b6d22a48237e968d61ac7fe621fc9ec7acbe5dc65e10b51dc6f3dd8afc52da6cc3f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "playwright-core",
+      "version": "1.66.1",
+      "purl": "pkg:npm/playwright-core@1.66.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "94fe5e7c097e8185a29c0c58e7bc3d366af1f38286e714f1c0d90ca7ec328041555c72cb8d222856a46a5b40e02652dc4ddaf8a8e2a3ca2c8c6f7b4b1f124102"
         }
       ]
     },
@@ -13221,6 +13257,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/ajv-formats@3.0.1",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/ajv-keywords@5.1.0",
       "dependsOn": [
         "pkg:npm/ajv@8.20.0",
@@ -15198,6 +15238,16 @@
     },
     {
       "ref": "pkg:npm/picomatch@4.0.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/playwright@1.66.1",
+      "dependsOn": [
+        "pkg:npm/playwright-core@1.66.1"
+      ]
+    },
+    {
+      "ref": "pkg:npm/playwright-core@1.66.1",
       "dependsOn": []
     },
     {

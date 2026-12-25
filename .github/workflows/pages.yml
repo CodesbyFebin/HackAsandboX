@@ -71,3 +71,15 @@ jobs:
         env:
           SOVEREIGN_PG_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
         run: node --experimental-strip-types --test sovereign/tests/postgres.test.mjs
+  browsers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node scripts/build-pages.mjs
+      - name: Chromium, Firefox and WebKit smoke test
+        run: node tests/browser-smoke.mjs

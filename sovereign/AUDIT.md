@@ -346,3 +346,30 @@ RC5 Final was re-verified first: 147 tests passed at commit 0c664a1 with both CI
 ### Still open
 
 PostgreSQL as a runtime backend, rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes, three-browser QA, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance, disaster recovery, and the non-npm part of the SBOM (SB03).
+
+## Ultimate 5.0 MAX RC6B/RC6C (part) — three-browser CI and official CycloneDX schema validation (26 December 2026)
+
+### Three-browser smoke test (RC6B)
+
+`tests/browser-smoke.mjs` drives the built static portal (`_site`) with Playwright in Chromium, Firefox and WebKit. For each engine it loads all eight routes at a 390×844 viewport and asserts: a non-empty title (the home page title names Hackasandbox), an `h1`, at least five links, no horizontal overflow wider than 4px, no page errors, and that an internal navigation link leads to a page with an `h1`.
+
+A new `browsers` CI job installs the three engines (`npx playwright install --with-deps chromium firefox webkit`), builds the pages and runs the script. Chromium was also run locally (all 8 routes passed); Firefox and WebKit need system libraries this sandbox does not have (libgtk-3, libgtk-4, libXcursor, libgraphene), so their result is only from CI.
+
+### Official CycloneDX 1.5 schema validation (RC6C)
+
+The official CycloneDX 1.5 JSON Schema files (`bom-1.5.schema.json`, `spdx.schema.json`, `jsf-0.82.schema.json`) are vendored under `docs/schema/` with their source URLs, and `tests/sbom-schema.test.mjs` validates `docs/sbom.cdx.json` with Ajv against them. The custom `validateBom` in `scripts/sbom.mjs` stays because the official schema types `purl` and `bom-ref` as plain strings; the two checks complement each other. Two tests cover the valid BOM and malformed BOMs (missing `bomFormat`, bad component type, bad hash content).
+
+### Checked
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 155 tests: 143 passed, 12 PostgreSQL tests skipped |
+| JS/TS tests with `SOVEREIGN_PG_URL` set | 155 passed, 0 skipped |
+| `npm run lint` (whole repository, `--max-warnings 0`) | 0 problems |
+| `node scripts/sbom.mjs --check` | current, 892 components, 1663 dependency edges |
+| `node tests/browser-smoke.mjs chromium` (local) | 8 routes passed at 390×844 |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit | passed |
+
+### Still open
+
+PostgreSQL runtime backend, rootless Docker isolation and crash recovery, offline GGUF inference, OIDC, Kubernetes, benchmarks, native zkVM/AirZk, ecosystem connectors, signed provenance, disaster recovery, and SB03 (non-npm dependency inventory).
