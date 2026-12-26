@@ -113,3 +113,31 @@ jobs:
           name: reproducible-pages-with-sbom
           path: qualification-artifacts/
           if-no-files-found: error
+  gguf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Download the pinned llama.cpp build and the pinned GGUF model
+        shell: bash
+        run: |
+          set -euxo pipefail
+          curl -sL -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13717/llama-b13717-bin-ubuntu-x64.tar.gz
+          echo "913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81  llama.tar.gz" | sha256sum -c -
+          tar xzf llama.tar.gz
+          curl -sL -o model.gguf "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+          echo "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d  model.gguf" | sha256sum -c -
+      - name: Offline GGUF inference qualification
+        env:
+          LLAMA_CLI: ./llama-b13717/llama-cli
+          GGUF_MODEL: model.gguf
+          GGUF_SHA256: 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d
+        run: node scripts/qualification/gguf.mjs gguf-evidence.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gguf-qualification
+          path: gguf-evidence.json
+          if-no-files-found: error

@@ -479,3 +479,18 @@ This is automated WCAG 2.2 AA coverage for the static portal, not a manual acces
 ### Still open
 
 PostgreSQL runtime backend, offline GGUF inference, Kubernetes execution, native zkVM/AirZk, ecosystem connectors, manual accessibility review, and disaster-recovery qualification beyond the existing drill.
+
+## Ultimate 5.0 MAX RC6E (part 3) — offline GGUF inference qualification (26 December 2026)
+
+`scripts/qualification/gguf.mjs` runs a real CPU inference through a pinned llama.cpp build and a pinned GGUF file:
+
+| Item | Value |
+|---|---|
+| llama.cpp | release `b13717`, `llama-b13717-bin-ubuntu-x64.tar.gz`, SHA-256 `913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81` |
+| Model | `bartowski/SmolLM2-135M-Instruct-GGUF` revision `09816acd5d99df7be770d85ea30822623dab342c`, `SmolLM2-135M-Instruct-Q4_K_M.gguf`, 105,454,432 bytes, SHA-256 `2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d` |
+| Sampling | prompt "The capital of France is", 24 tokens, greedy, seed 42, one CPU thread |
+| Result | output "The capital of France is Paris." on both runs (deterministic), 79.5 tokens/s, 869 ms and 620 ms wall time on this one-CPU sandbox |
+
+The script verifies the model digest before loading and fails if the two greedy runs differ. A new `gguf` job in the qualification workflow downloads the same pinned artefacts, checks both SHA-256 digests and runs the script; the JSON report is uploaded as `gguf-qualification`. The script itself makes no network call.
+
+This qualifies single-thread CPU inference of a 135M-parameter model. It does not qualify GPU inference, larger models, agent-mode containers, or the OpenCode/agent harness.
