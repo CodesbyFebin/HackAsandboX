@@ -21,6 +21,12 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
+          if ! command -v dockerd-rootless-setuptool.sh >/dev/null 2>&1; then
+            # The runner image does not carry Docker's apt repository; add it so docker-ce-rootless-extras resolves.
+            sudo install -m 0755 -d /etc/apt/keyrings
+            curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+          fi
           sudo apt-get update -qq
           sudo apt-get install -y docker-ce-rootless-extras uidmap dbus-user-session slirp4netns
           # Ubuntu 24.04 runner only: allow the unprivileged user namespace used by RootlessKit.
