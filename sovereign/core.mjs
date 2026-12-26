@@ -108,6 +108,7 @@ export class Control {
   row(id) { const r=this.db.prepare('SELECT * FROM tasks WHERE id=?').get(id);requireThat(r,'Task not found',404);return r; }
   view(r) { return {id:r.id,spec:JSON.parse(r.spec),state:r.state,created:r.created,deadline:r.deadline,leaseUntil:r.leaseUntil,receipt:r.receipt?JSON.parse(r.receipt):null,approval:r.approval?JSON.parse(r.approval):null}; }
   list() { return this.db.prepare('SELECT * FROM tasks ORDER BY created DESC LIMIT 100').all().map(r=>this.view(r)); }
+  listProject(project) { return this.db.prepare("SELECT * FROM tasks WHERE json_extract(spec, '$.project')=? ORDER BY created DESC,id LIMIT 100").all(project).map(r=>this.view(r)); }
   get(id) { return this.view(this.row(id)); }
   create(input) {
     const spec=validateTask(input),id=randomUUID(),now=this.now();

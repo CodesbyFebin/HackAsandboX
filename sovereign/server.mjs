@@ -13,7 +13,7 @@ import {PrivateInference} from './inference.mjs';
 import { reviewSource } from './security.mjs';
 import { createJwks, verifyIdToken, principalFromClaims } from './oidc.mjs';
 const SCOPES=['read','write','approve','export','worker'];
-export function server(control, { operatorToken, workerToken, tokens = [], oidc = null, webllmAssets = null, webllmConfig = null, inference = new PrivateInference(), paymentVerification = new PaymentVerification() }) {
+export function server(control, { operatorToken, workerToken, tokens = [], bugython = null, oidc = null, webllmAssets = null, webllmConfig = null, inference = new PrivateInference(), paymentVerification = new PaymentVerification() }) {
   if (![operatorToken,workerToken].every(t=>typeof t==='string'&&t.length>=32)||operatorToken===workerToken) throw Error('Distinct operator and worker tokens of at least 32 characters required');
   const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);};
   // Installation tokens are unscoped. Extra tokens carry explicit scopes and may be bound to one or more projects.
@@ -29,6 +29,11 @@ export function server(control, { operatorToken, workerToken, tokens = [], oidc 
     const projects=t.projects==null?null:t.projects;
     if(projects!==null&&(!Array.isArray(projects)||projects.length===0||!projects.every(x=>typeof x==='string'&&/^[a-zA-Z0-9_.-]{1,80}$/.test(x))))throw Error('Project scope must list project names');
     addPrincipal({id:String(t.id??('scoped-'+principals.length)),token:t.token,role:t.role,projects,scopes:t.scopes});
+  }
+  // Dedicated integration principal: cannot create, approve, export or fetch raw artifacts.
+  if(bugython){
+    if(typeof bugython.project!=='string'||!/^bugython-[a-zA-Z0-9_.-]{1,60}$/.test(bugython.project))throw Error('Explicit Bugython project required');
+    addPrincipal({id:'bugython-read',token:bugython.token,role:'operator',projects:[bugython.project],scopes:['read'],integrationOnly:true});
   }
   const oidcVerifier=oidc?(()=>{if(typeof oidc.issuer!=='string'||!oidc.issuer||typeof oidc.audience!=='string'||!oidc.audience||typeof oidc.jwksUri!=='string'||!/^https?:\/\//.test(oidc.jwksUri))throw Error('OIDC configuration requires issuer, audience and an http(s) jwksUri');return {issuer:oidc.issuer,audience:oidc.audience,jwks:createJwks({uri:oidc.jwksUri,fetchImpl:oidc.fetchImpl??fetch,now:oidc.now})};})():null;
   const business=new BusinessLedger(control),workspaces=new Workspaces(control);
@@ -57,6 +62,15 @@ export function server(control, { operatorToken, workerToken, tokens = [], oidc 
         principal=principalFromClaims(claims);
       }
       if(!principal)throw new Fault(401,'Authentication required');
+      if(principal.integrationOnly){
+        if(req.method!=='GET'||path!=='/v1/status/bugython')throw new Fault(403,'Integration token is read-only and endpoint-bound');
+        const tasks=control.listProject(principal.projects[0]).map(t=>({
+          id:t.id,spec:t.spec,state:t.state,created:t.created,deadline:t.deadline,receipt:t.receipt
+        }));
+        return send(200,{schema:'hackasandbox.bugython.status.v1',project:principal.projects[0],
+          executionEnabled:false,assurance:'control-plane metadata only; execution not qualified by this endpoint',
+          trust:control.registry().keys.map(({keyId,publicKey,status})=>({keyId,publicKey,status})),tasks});
+      }
       const role=principal.role;
       const isWorker=path.startsWith('/v1/worker/');if((role==='worker')!==isWorker)throw new Fault(403,'Role is not permitted');
       const scopeFor=(method,p)=>p.startsWith('/v1/worker/')?'worker':method==='GET'?'read':p.endsWith('/approve')||p==='/v1/keys/rotate'||p==='/v1/keys/revoke'?'approve':p.endsWith('/export')?'export':'write';
@@ -117,7 +131,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.SOVEREIGN_PORT??8788);
   const control=new Control(process.env.SOVEREIGN_DATA??'sovereign/data');
   const oidc=process.env.SOVEREIGN_OIDC_ISSUER&&process.env.SOVEREIGN_OIDC_AUDIENCE&&process.env.SOVEREIGN_OIDC_JWKS_URI?{issuer:process.env.SOVEREIGN_OIDC_ISSUER,audience:process.env.SOVEREIGN_OIDC_AUDIENCE,jwksUri:process.env.SOVEREIGN_OIDC_JWKS_URI}:null;
-  const app=server(control,{operatorToken:process.env.SOVEREIGN_OPERATOR_TOKEN,workerToken:process.env.SOVEREIGN_WORKER_TOKEN,oidc,paymentVerification:new PaymentVerification({url:process.env.SOVEREIGN_X402_URL,networks:(process.env.SOVEREIGN_X402_NETWORKS??'').split(',').filter(Boolean)}),inference:new PrivateInference({url:process.env.SOVEREIGN_OLLAMA_URL,models:(process.env.SOVEREIGN_LOCAL_MODELS??'').split(',').filter(Boolean)}),webllmAssets:process.env.SOVEREIGN_WEBLLM_ASSETS,webllmConfig:process.env.SOVEREIGN_WEBLLM_CONFIG?JSON.parse(readFileSync(process.env.SOVEREIGN_WEBLLM_CONFIG,'utf8')):null});
+  const app=server(control,{operatorToken:process.env.SOVEREIGN_OPERATOR_TOKEN,workerToken:process.env.SOVEREIGN_WORKER_TOKEN,bugython:process.env.SOVEREIGN_BUGYTHON_TOKEN||process.env.SOVEREIGN_BUGYTHON_PROJECT?{token:process.env.SOVEREIGN_BUGYTHON_TOKEN,project:process.env.SOVEREIGN_BUGYTHON_PROJECT}:null,oidc,paymentVerification:new PaymentVerification({url:process.env.SOVEREIGN_X402_URL,networks:(process.env.SOVEREIGN_X402_NETWORKS??'').split(',').filter(Boolean)}),inference:new PrivateInference({url:process.env.SOVEREIGN_OLLAMA_URL,models:(process.env.SOVEREIGN_LOCAL_MODELS??'').split(',').filter(Boolean)}),webllmAssets:process.env.SOVEREIGN_WEBLLM_ASSETS,webllmConfig:process.env.SOVEREIGN_WEBLLM_CONFIG?JSON.parse(readFileSync(process.env.SOVEREIGN_WEBLLM_CONFIG,'utf8')):null});
   app.requestTimeout=30000;app.headersTimeout=10000;
   app.listen(port,'127.0.0.1',()=>console.log(`HackaSandbox Sovereign OS: http://127.0.0.1:${port}`));
   const timer=setInterval(()=>control.transaction(()=>control.expire()),5000);timer.unref();
