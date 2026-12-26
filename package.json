@@ -20,7 +20,8 @@
     "vendor:manifest": "node scripts/vendor-manifest.mjs",
     "vendor:check": "node scripts/vendor-manifest.mjs --check",
     "test:browsers": "node tests/browser-smoke.mjs",
-    "sbom": "node scripts/sbom.mjs --write"
+    "sbom": "node scripts/sbom.mjs --write",
+    "bench": "node scripts/bench.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -415,3 +415,32 @@ checks all 50 receipts and 50 4096-byte artifacts, verifies the independently
 saved checkpoint, and rejects a tampered key sidecar without changing the
 restored data. The script emits measured timings and zero records lost for
 this isolated workload, not a production SLA. No deployment or release.
+
+## Ultimate 5.0 MAX RC6E (part) — OIDC ID-token verification and reproducible benchmarks (26 December 2026)
+
+RC6D was re-verified first: commit 5719add with all nine CI checks green (pages workflow: build, postgres, browsers chromium/firefox/webkit; qualification workflow: rootless, recovery, provenance).
+
+### OIDC authentication (RC6E)
+
+`sovereign/oidc.mjs` verifies OIDC ID tokens as bearer credentials: RS256 and ES256 JWTs against a JWKS endpoint (fetched with a 5 s timeout, cached for five minutes, redirects refused). It rejects unknown algorithms (including `none`), a missing or ambiguous signing key, a bad signature, a wrong issuer or audience, an `azp` mismatch, expired, future-issued and not-yet-valid tokens, and a missing subject, with a 60-second clock skew.
+
+`server()` accepts an optional `oidc: { issuer, audience, jwksUri }` configuration; the CLI reads `SOVEREIGN_OIDC_ISSUER`, `SOVEREIGN_OIDC_AUDIENCE` and `SOVEREIGN_OIDC_JWKS_URI`. A verified token becomes an operator principal with least privilege: scopes come from the `scope`/`scp` claim filtered to `read`, `write`, `approve` and `export` (default `read`), projects come from the `projects` claim (default none), and installation routes stay closed to it. Static installation tokens keep working.
+
+Five tests in `sovereign/tests/oidc.test.mjs` cover both algorithms, every rejection path, JWKS caching and an unreachable key set, claim-to-principal mapping, and an HTTP server run with OIDC enabled (project confinement, scope denial, expired and foreign-key tokens refused).
+
+### Reproducible benchmarks (RC6E)
+
+`scripts/bench.mjs` measures control-plane operations on a temporary data directory and prints JSON (`hackasandbox.benchmark.v1`): task creation, claim + finish with a 4 KB artifact, artifact decryption, receipt verification, audit checkpoint and a sealed backup. The CI build job runs it with 100 tasks after the SBOM check. Numbers from this sandbox (Node 24.24.0, one CPU) are a baseline for the same machine, not a production SLA.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 163 tests: 151 passed, 12 PostgreSQL tests skipped |
+| `npm run lint` | 0 problems |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit | passed |
+| `node scripts/bench.mjs --tasks 100` | completed, JSON report printed |
+
+### Still open
+
+PostgreSQL runtime backend, offline GGUF inference, Kubernetes execution, native zkVM/AirZk, ecosystem connectors, WCAG accessibility qualification, adversarial security testing beyond the existing suites, and disaster-recovery qualification beyond the existing drill.
