@@ -116,7 +116,7 @@ No SNARK/STARK proof is generated. A future proving adapter must identify an exa
 
 Run under a supervised local service for restart, with a private durable volume. Back up the SQLite database with a consistent SQLite backup procedure and back up the signing key separately with restricted access. Test restore before relying on the service. Signing key rotation, multi-user authentication, encrypted artifact storage, PostgreSQL migration, monitoring, TLS ingress and disaster recovery remain qualification work. Do not run multiple service replicas against this SQLite file. Coordinate one service process per signing directory.
 
-27 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles and the OpenCode transport fixture. Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate.
+99 Sovereign tests cover task validation, scope statements, persistence, lease fencing, concurrency, approval mismatch/expiry/replay, artifact validation, signature tampering, job boundaries, HTTP roles, the OpenCode transport fixture, key rotation and revocation, signed audit checkpoints, sealed backup and trust-anchored restore, AAD-bound artifact encryption with key rotation and migration, transactional signing-key rotation, orphan container reconciliation, scoped project tokens and the PostgreSQL mirror (fenced snapshots, content verification, deletion reconciliation, guarded rollback). Fixtures test contracts, not live providers or cluster execution. Existing portal and Python kit checks remain separate. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when these counts or the README counts disagree with the measured run.
 
 ## Integration sequence
 
@@ -165,3 +165,38 @@ See `AUDIT.md` for exact checks and remaining qualification gaps. Legacy full-re
 ## Builder and verification release
 
 The independent `/builder` studio, workspace persistence, local-model chat and reviewed file proposals are implemented. Optional local payment verification is implemented without settlement. See root `RELEASE.md` for setup and the exact capabilities; upstream services and model/runtime qualification remain separate.
+
+## RC1 hardening: identity scopes, key rotation, checkpoints, backup and orphan reaping
+
+`server.mjs` accepts an optional `tokens` array beside the installation `operatorToken` and `workerToken`. Each extra token names a role, explicit scopes (`read`, `write`, `approve`, `export`, `worker`) and optionally the projects it may touch. A project-scoped token can create and read only its own projects' tasks and cannot use installation routes such as `/v1/workspaces`; an unscoped operator token keeps installation-wide access. Tokens shorter than 32 characters, duplicate tokens and unknown scopes are rejected at startup. This is scoped local authorization, not OIDC or tenant isolation.
+
+Receipts now carry the `keyId` of the signing key. The trust registry (`keys.json` in the data directory) lists every key with `active`, `retired` or `revoked` status, and a key id must equal the SHA-256 fingerprint of its public key. `control.rotateKey()` archives the old private key, registers a new active key and retires the old one; receipts from a retired key still verify, and `control.revokeKey(keyId)` makes verification fail for that key. The active key cannot be revoked until a new key is rotated in. `sovereign/verify.mjs` accepts a PEM public key or a registry JSON file. `verifyReceipt(receipt, registry)` fails closed for unknown, mismatched or revoked keys.
+
+`control.checkpoint()` signs the current audit head (`seq`, `hash`, `at`, `keyId`); `control.verifyCheckpoint(checkpoint, registry)` re-computes the whole audit chain and rejects a rewritten chain, an altered checkpoint, an unknown or revoked key and a checkpoint ahead of the chain. Store checkpoints outside the host to detect a full local rewrite. Routes: GET `/v1/keys`, POST `/v1/keys/rotate`, POST `/v1/keys/revoke`, GET `/v1/audit/checkpoint`, POST `/v1/audit/verify`.
+
+Backup and restore use SQLite `VACUUM INTO`, a signed manifest and an external trust anchor (RC2):
+
+```sh
+export SOVEREIGN_BACKUP_PASSPHRASE='at least 12 characters from your secret manager'
+node sovereign/backup.mjs backup sovereign/data /private/backups/sovereign-$(date +%F).sqlite
+node sovereign/backup.mjs verify /private/backups/sovereign-$(date +%F).sqlite.manifest.json --trusted /private/keys/operator-public.pem
+node sovereign/backup.mjs restore /private/backups/sovereign-$(date +%F).sqlite.manifest.json sovereign/data --trusted /private/keys/operator-public.pem --force
+```
+
+The manifest is signed by the source control key, but verification never uses the key carried inside the backup: `--trusted` must name a public key or trust registry obtained elsewhere, and the manifest key id must match it and must not be revoked. The signing key is sealed with scrypt and AES-256-GCM under the passphrase and is never written in clear text; restore refuses a missing or wrong passphrase. A backup always carries the trust registry and the artifact key. Restore copies the backup into a staging directory, checks integrity, audit-chain continuity, the audit head, row counts and the registry fingerprints there, and only then swaps the files into place (rolling back on error). Restoring over an existing database needs `--force`.
+
+Worker containers are labelled `hackasandbox.owner=sovereign-os`, `hackasandbox.task` and `hackasandbox.worker`. At start-up and after a failed attempt, the worker removes containers carrying the owner label that are older than the 120-minute orphan grace period (task budgets cap at 60 minutes), covering a worker killed before its own cleanup. This is host-side reconciliation, not a qualification of live Docker isolation.
+
+RC1 also renames the package to `hackasandbox-sovereign-os` version `5.0.0-rc.1`, adds `npm test`, `npm run test:portal`, `npm run test:sovereign`, `npm run typecheck` and `npm run test:evidence`, and records measured counts in `docs/test-evidence.json`. `node scripts/test-evidence.mjs --check` re-runs the suite and fails when the README, this file or `docs/wiki/AUDIT.md` disagree with the measured counts.
+
+## RC3: encryption lifecycle, key lifecycle and strict registry validation
+
+Artifact ciphertext is now AES-256-GCM with additional authenticated data binding the task id, the file name and the artifact key id (`enc:v2:<keyId>:<iv>:<tag>:<ciphertext>`), so a ciphertext copied to another task or file name fails authentication. Plaintext rows and RC2 `enc:v1:` rows are rejected on read and converted by `control.migrateArtifacts()`, which runs automatically when the control plane opens; a row that is still unencrypted raises 409 instead of being returned.
+
+Artifact keys live in a versioned registry (`artifact-keys.json`, mode 0600, exactly one active key; an RC2 `artifact.key` file is imported on first open). `control.rotateArtifactKey()` adds a new active key, retires the previous one, and re-encrypts every row in one SQLite transaction, so an interrupted rotation leaves rows readable under the retired key. Route: POST `/v1/artifact-keys/rotate` (installation token only).
+
+Signing-key rotation is a two-phase swap: `signing.pem.next` and `keys.json.next` are both written before either is renamed. On start-up, `recoverKeyState()` rolls forward when the staged registry exists and discards a staged key that was never committed, so an interrupted rotation cannot leave the key and the registry disagreeing. Retired private keys are no longer archived; any `retired-*.pem` file found in the data directory is deleted at start-up.
+
+The trust registry is validated strictly on every load: schema `hackasandbox.trust.v1`, statuses limited to `active`, `retired` and `revoked`, at most one active key, a retirement or revocation timestamp on retired and revoked keys, and a key id that must match the public key fingerprint. Key ids now carry the full SHA-256 fingerprint (`ed25519:` + 64 hex); RC1/RC2 short ids (24 characters) still resolve for existing entries and receipts.
+
+RC6B v3 backups seal the entire versioned artifact-key registry under the backup passphrase (`.artifact-keys.enc.json`), in addition to sealing the signing key. Restore accepts historical v2 backups, but those backups contain cleartext artifact key material: protect them and replace them with fresh v3 backups. Quiesce the control plane before backup/restore and keep the independent trust anchor and passphrase separate from the backup.
