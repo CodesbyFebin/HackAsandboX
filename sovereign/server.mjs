@@ -63,7 +63,17 @@ export function server(control, { operatorToken, workerToken, tokens = [], bugyt
       }
       if(!principal)throw new Fault(401,'Authentication required');
       if(principal.integrationOnly){
-        if(req.method!=='GET'||path!=='/v1/status/bugython')throw new Fault(403,'Integration token is read-only and endpoint-bound');
+        const evidence=path.match(/^\/v1\/evidence\/bugython\/([0-9a-f-]{36})$/);
+        if(req.method!=='GET'||(path!=='/v1/status/bugython'&&!evidence))throw new Fault(403,'Integration token is read-only and endpoint-bound');
+        if(evidence){
+          const task=control.get(evidence[1]);
+          if(task.spec.project!==principal.projects[0])throw new Fault(403,'Evidence belongs to a different project');
+          if(!task.receipt)throw new Fault(409,'No signed evidence for this task');
+          const artifacts=control.artifacts(task.id);
+          if(artifacts.length>20||artifacts.reduce((n,a)=>n+Buffer.byteLength(a.content),0)>500000)throw new Fault(409,'Evidence exceeds authorized bound');
+          return send(200,{schema:'hackasandbox.bugython.artifacts.v1',project:principal.projects[0],
+            taskId:task.id,manifestDigest:task.receipt.manifestDigest,artifacts});
+        }
         const tasks=control.listProject(principal.projects[0]).map(t=>({
           id:t.id,spec:t.spec,state:t.state,created:t.created,deadline:t.deadline,receipt:t.receipt
         }));
