@@ -1,5 +1,7 @@
 name: Sovereign infrastructure qualification
 on:
+  push:
+    branches: [feat/bugython-integration-rc21]
   pull_request:
     branches: [main]
   workflow_dispatch:
