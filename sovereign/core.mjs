@@ -108,6 +108,7 @@ export class Control {
   row(id) { const r=this.db.prepare('SELECT * FROM tasks WHERE id=?').get(id);requireThat(r,'Task not found',404);return r; }
   view(r) { return {id:r.id,spec:JSON.parse(r.spec),state:r.state,created:r.created,deadline:r.deadline,leaseUntil:r.leaseUntil,receipt:r.receipt?JSON.parse(r.receipt):null,approval:r.approval?JSON.parse(r.approval):null}; }
   list() { return this.db.prepare('SELECT * FROM tasks ORDER BY created DESC LIMIT 100').all().map(r=>this.view(r)); }
+  listProject(project) { return this.db.prepare("SELECT * FROM tasks WHERE json_extract(spec, '$.project')=? ORDER BY created DESC,id LIMIT 100").all(project).map(r=>this.view(r)); }
   get(id) { return this.view(this.row(id)); }
   create(input) {
     const spec=validateTask(input),id=randomUUID(),now=this.now();
@@ -128,7 +129,7 @@ export class Control {
     requireThat(Array.isArray(modes)&&modes.length>0&&modes.every(m=>['test','agent'].includes(m)),'Supported execution modes required');
     return this.transaction(()=>{this.expire();
     requireThat(this.db.prepare("SELECT count(*) AS n FROM tasks WHERE state='running'").get().n<this.maxActive,'Worker slots full',429);
-    const r=this.db.prepare("SELECT * FROM tasks WHERE state='queued' ORDER BY created,id").all().find(r=>modules.includes(JSON.parse(r.spec).module)&&modes.includes(JSON.parse(r.spec).execution??'test'));if(!r)return null;
+    const r=this.db.prepare("SELECT * FROM tasks WHERE state='queued' ORDER BY created,id").all().find(r=>!JSON.parse(r.spec).project.startsWith('bugython-')&&modules.includes(JSON.parse(r.spec).module)&&modes.includes(JSON.parse(r.spec).execution??'test'));if(!r)return null;
     const lease=randomUUID(),until=Math.min(r.deadline,this.now()+60000);
     this.db.prepare("UPDATE tasks SET state='running',lease=?,leaseUntil=? WHERE id=?").run(lease,until,r.id);this.event(r.id,'claimed');return {...this.get(r.id),lease};});}
   lease(id,lease) {const r=this.row(id);requireThat(r.state==='running'&&r.lease===lease&&r.leaseUntil>this.now()&&r.deadline>this.now(),'Lease invalid or expired',409);return r;}

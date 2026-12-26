@@ -1,5 +1,7 @@
 name: Sovereign infrastructure qualification
 on:
+  push:
+    branches: [feat/bugython-integration-rc21]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -62,6 +64,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - run: node --test sovereign/qualification/bugython-preflight.test.mjs
       - run: node scripts/qualification/recovery.mjs recovery-evidence.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
