@@ -444,3 +444,38 @@ Five tests in `sovereign/tests/oidc.test.mjs` cover both algorithms, every rejec
 ### Still open
 
 PostgreSQL runtime backend, offline GGUF inference, Kubernetes execution, native zkVM/AirZk, ecosystem connectors, WCAG accessibility qualification, adversarial security testing beyond the existing suites, and disaster-recovery qualification beyond the existing drill.
+
+## Ultimate 5.0 MAX RC6E (part 2) — WCAG 2.2 AA audit and adversarial security suite (26 December 2026)
+
+### Accessibility qualification
+
+`tests/browser-smoke.mjs` now runs axe-core (`wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` rule sets) against all eight built portal routes in Chromium, Firefox and WebKit at 390×844 and fails on any violation. The audit runs in the same `browsers` CI job that already checks titles, headings, links, overflow and page errors. On this revision all eight routes report zero axe violations in Chromium (the three-browser result is from CI).
+
+This is automated WCAG 2.2 AA coverage for the static portal, not a manual accessibility audit or a conformance claim.
+
+### Adversarial security suite
+
+`sovereign/tests/adversarial.test.mjs` adds eight attack-style tests against the control plane and its HTTP surface:
+
+- task spec escalation attempts (mutable refs, path-shaped repositories, network access, unknown capabilities, out-of-range budgets) are refused;
+- artifact names with traversal, separators, the AAD delimiter, NUL bytes or excess length are refused;
+- oversized, duplicated or excess artifacts are refused;
+- stale and replayed leases are fenced (wrong lease, double finish, wrong heartbeat);
+- approvals are single-use, manifest-bound, nonce-checked and expiring;
+- symlinked data directories and symlinked signing keys are refused;
+- the HTTP surface refuses token confusion (worker token on operator routes and vice versa), cross-origin writes, missing tokens, prototype-pollution bodies, wrong field types and oversized bodies;
+- evidence export is refused when stored bytes no longer match the manifest, without consuming the approval.
+
+### Checked
+
+| Check | Result |
+|---|---|
+| JS/TS tests without a server | 171 tests: 159 passed, 12 PostgreSQL tests skipped |
+| `npm run lint` | 0 problems |
+| `tsc --noEmit`, `npm run build`, Pages build/check, Python kit | passed |
+| `node tests/browser-smoke.mjs chromium` | 8 routes: no axe WCAG 2.2 AA violations, no overflow, no page errors |
+| `node scripts/sbom.mjs --check` | current, 922 components, 2156 edges |
+
+### Still open
+
+PostgreSQL runtime backend, offline GGUF inference, Kubernetes execution, native zkVM/AirZk, ecosystem connectors, manual accessibility review, and disaster-recovery qualification beyond the existing drill.

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Cross-browser smoke test for the built static portal (Chromium, Firefox and WebKit through Playwright).
 // Run after `node scripts/build-pages.mjs`. Usage: node tests/browser-smoke.mjs [chromium,firefox,webkit]
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const axeSource = readFileSync(join(root, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 const site = join(root, '_site');
 const engines = { chromium, firefox, webkit };
 const wanted = (process.argv[2] ?? 'chromium,firefox,webkit').split(',').map(s => s.trim()).filter(Boolean);
@@ -21,7 +22,8 @@ for (const name of wanted) {
   let browser;
   try {
     browser = await type.launch();
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     let lastLinks = 0;
@@ -37,6 +39,9 @@ for (const name of wanted) {
       if (links < 5) throw Error(`${route}: only ${links} links`);
       const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (horizontalOverflow > 4) throw Error(`${route}: horizontal overflow of ${horizontalOverflow}px at 390px`);
+      await page.addScriptTag({ content: axeSource });
+      const audit = await page.evaluate(async () => await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
+      if (audit.violations.length) throw Error(`${route}: WCAG violations: ` + audit.violations.map(v => `${v.id}(${v.impact})x${v.nodes.length}`).join(', '));
       void response;
     }
     await page.goto(pathToFileURL(join(site, 'index.html')).href, { waitUntil: 'load' });
@@ -46,7 +51,7 @@ for (const name of wanted) {
     await page.goto(pathToFileURL(join(site, internal, 'index.html')).href, { waitUntil: 'load' });
     if (await page.locator('h1').count() < 1) throw Error('index: internal navigation target has no h1');
     if (errors.length) throw Error('page errors: ' + errors.join(' | '));
-    console.log(`${name}: ok (${routes.length} routes, ${lastLinks} links on the last route, no page errors, no horizontal overflow at 390px)`);
+    console.log(`${name}: ok (${routes.length} routes, ${lastLinks} links on the last route, no page errors, no horizontal overflow at 390px, no WCAG 2.2 AA axe violations)`);
   } catch (error) {
     failed = true;
     console.error(`${name}: FAILED — ${error.message.split('\n')[0]}`);

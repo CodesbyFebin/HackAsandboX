@@ -5790,13 +5790,13 @@
     {
       "type": "library",
       "name": "axe-core",
-      "version": "4.11.4",
-      "bom-ref": "pkg:npm/axe-core@4.11.4",
-      "purl": "pkg:npm/axe-core@4.11.4",
+      "version": "4.14.1",
+      "bom-ref": "pkg:npm/axe-core@4.14.1",
+      "purl": "pkg:npm/axe-core@4.14.1",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2ae9d2371f93569900c3fe942df867c7e1d645e723a991933b2aae02858760b45274ad6d07922171ed595be518ddf8f7ddb6001563eeed6fc64529a6ac21aec4"
+          "content": "1477dafa598d8d065f273d6af302aa203c02e83131707b7fa648cd41bd3d6b734f8c22a0dab86ee6a6f64b8afbe804b214d36db85a2826965edfb3a0b9d546b5"
         }
       ]
     },
@@ -12400,6 +12400,7 @@
         "pkg:npm/%40vitejs/plugin-rsc@0.5.26",
         "pkg:npm/ajv-formats@3.0.1",
         "pkg:npm/ajv@8.20.0",
+        "pkg:npm/axe-core@4.14.1",
         "pkg:npm/class-variance-authority@0.7.1",
         "pkg:npm/clsx@2.1.1",
         "pkg:npm/cmdk@1.1.1",
@@ -15327,7 +15328,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/axe-core@4.11.4",
+      "ref": "pkg:npm/axe-core@4.14.1",
       "dependsOn": []
     },
     {
@@ -16079,7 +16080,7 @@
         "pkg:npm/array-includes@3.1.9",
         "pkg:npm/array.prototype.flatmap@1.3.3",
         "pkg:npm/ast-types-flow@0.0.8",
-        "pkg:npm/axe-core@4.11.4",
+        "pkg:npm/axe-core@4.14.1",
         "pkg:npm/axobject-query@4.1.0",
         "pkg:npm/damerau-levenshtein@1.0.8",
         "pkg:npm/emoji-regex@9.2.2",
