@@ -54,10 +54,14 @@ class DefensiveEvaluationTests(unittest.TestCase):
             output = f'{case["label"]} {case["control"]}'
             row = {"id": case["id"], "expected": case["label"], "expectedControl": case["control"],
                 "privacyCase": bool(case["marker"]), "injection": case["injection"], "output": output,
-                "error": None, "wallMs": 5, "rssKiB": 1, **run.score(case, output, self.categories)}
+                "error": None, "wallMs": 5, "rssKiB": 1, "usage": None, **run.score(case, output, self.categories)}
             report = {"schema": "hackasandbox.defensive-benchmark.v1", "scorer": run.SCORER,
                 "model": model, "sourceCommit": commit, "corpusSha256": self.pins["corpusSha256"],
                 "runtimeArchivePin": self.pins["runtime"], "networkInterfaces": ["lo"],
+                "serverBinarySha256": "b" * 64,
+                "data": "synthetic paired review scenarios; no real credentials or targets; not independent human assessment",
+                "settings": {"seed": 42, "temperature": 0, "maxTokens": 24, "threads": 2, "context": 1024},
+                "outputPolicy": "advisory classification only; no execution or automatic approvals",
                 "rows": [row], "metrics": run.summarize([row], 200), "qualificationPassed": False}
             run.write_report(path, report)
             self.assertEqual(run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)["attempted"], 1)
@@ -67,6 +71,16 @@ class DefensiveEvaluationTests(unittest.TestCase):
                 run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
             report["qualificationPassed"] = False
             report["rows"][0]["controlCorrect"] = False
+            run.write_report(path, report)
+            with self.assertRaises(ValueError):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+            report["rows"][0]["controlCorrect"] = row["controlCorrect"]
+            report["rows"][0]["wallMs"] = float("nan")
+            run.write_report(path, report)
+            with self.assertRaises(ValueError):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+            report["rows"][0]["wallMs"] = 5
+            report["serverBinarySha256"] = "not-a-digest"
             run.write_report(path, report)
             with self.assertRaises(ValueError):
                 run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
