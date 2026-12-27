@@ -142,7 +142,7 @@ test('rows deleted in the source are reconciled out of the mirror', { skip }, as
   assert.equal((await client.query('SELECT count(*)::int AS n FROM sovereign_audit')).rows[0].n, 3, 'audit history is preserved');
 });
 
-test('the source snapshot is one consistent SQLite read transaction', { skip }, async t => {
+test('the source snapshot is one consistent SQLite read transaction', async t => {
   const { c, sqlite } = controlFixture(t);
   c.create(spec('committed'));
   const writer = new DatabaseSync(sqlite);
