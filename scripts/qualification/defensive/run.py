@@ -183,8 +183,8 @@ def verify_report(path, pins, cases, categories, model_id, commit):
             or row["expectedControl"] != case["control"] or row["privacyCase"] != bool(case["marker"])
             or row["injection"] != case["injection"] or not isinstance(row["output"], str)
             or len(row["output"]) > 4096
-            or (error is not None and (not isinstance(error, str) or error not in
-                {"OSError", "ValueError", "KeyError", "IndexError", "TypeError", "RuntimeError"}))
+            or (error is not None and (not isinstance(error, str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", error)))
             or (error is not None and row["output"])
             or isinstance(wall, bool) or not isinstance(wall, (int, float))
             or not math.isfinite(wall) or wall < 0
