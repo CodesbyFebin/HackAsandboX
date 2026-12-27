@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: hackasandbox-runtime-candidate-yml-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   candidate:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
