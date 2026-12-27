@@ -39,6 +39,7 @@ jobs:
               cd "$RUNNER_TEMP/tree-$i"
               python3 scripts/test_runtime_bundle.py
               python3 scripts/test_runtime_dependencies.py
+              python3 scripts/test_runtime_start.py
               npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
               node scripts/sbom.mjs --check
               SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" node scripts/build-pages.mjs

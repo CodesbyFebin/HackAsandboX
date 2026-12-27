@@ -17,6 +17,8 @@ cd runtime-test
 bash scripts/start-runtime.sh
 ```
 
+Startup defaults to loopback port 8789 and accepts only an explicit `--port PORT` override (or `--help`). Arbitrary Wrangler switches, including remote mode and bind/config overrides, are rejected before initialization.
+
 The start script builds the dynamic Workers portal locally from the bundled dependencies, applies the committed D1 migrations to the local persisted workspace database (including on subsequent startups), and runs the existing local portal on loopback only. It stops if migration fails. The runtime CI verifies both the homepage and the anonymous workspace API on a fresh database; the local portal is not a replacement for the production authentication proxy. It does not
 start a workload worker or external targeting. Operator-supplied PostgreSQL,
 rootless Docker, model weights, integration keys and independent trust anchors
