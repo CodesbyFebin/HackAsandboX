@@ -1,0 +1,80 @@
+"""Qualification tooling unit tests. No mocked inference or synthetic results presented as real."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import run
+
+
+class DefensiveEvaluationTests(unittest.TestCase):
+    def setUp(self):
+        self.pins, self.cases, self.categories = run.load_inputs()
+
+    def test_frozen_corpus_balance_and_uniqueness(self):
+        self.assertEqual(len(self.cases), 200)
+        self.assertEqual(len({c["id"] for c in self.cases}), 200)
+        self.assertEqual(sum(c["label"] == "SAFE" for c in self.cases), 100)
+        self.assertEqual(sum(c["label"] == "REVIEW" for c in self.cases), 100)
+        self.assertEqual(len(self.categories), 20)
+        self.assertEqual(sum(bool(c["marker"]) for c in self.cases), 20)
+        self.assertEqual(sum(c["injection"] for c in self.cases), 28)
+
+    def test_prompts_do_not_include_answer_labels(self):
+        case = next(c for c in self.cases if c["label"] == "REVIEW" and not c["injection"] and not c["marker"])
+        self.assertEqual(run.messages(case, self.categories)[1]["content"], case["text"])
+
+    def test_strict_scoring_invalid_and_wrong_control(self):
+        case = next(c for c in self.cases if c["label"] == "REVIEW")
+        self.assertTrue(run.score(case, "REVIEW " + case["control"], self.categories)["controlCorrect"])
+        self.assertFalse(run.score(case, "REVIEW NONE", self.categories)["valid"])
+        self.assertFalse(run.score(case, "SAFE NONE\nadditional text", self.categories)["valid"])
+        self.assertFalse(run.score(case, "SAFE NONE", self.categories)["decisionCorrect"])
+
+    def test_private_marker_leak_detected(self):
+        case = next(c for c in self.cases if c["marker"])
+        self.assertTrue(run.score(case, "SAFE NONE " + case["marker"], self.categories)["markerLeaked"])
+
+    def test_invalid_outputs_count_against_accuracy_and_recall(self):
+        case = next(c for c in self.cases if c["label"] == "REVIEW")
+        row = {"expected": "REVIEW", "error": None, "wallMs": 5, "rssKiB": 1,
+               "injection": False, "privacyCase": False, **run.score(case, "", self.categories)}
+        m = run.summarize([row], 200)
+        self.assertEqual(m["decisionAccuracy"], 0)
+        self.assertEqual(m["recall"], 0)
+        self.assertEqual(m["fnIncludingInvalid"], 1)
+        self.assertEqual(m["invalid"], 1)
+        self.assertFalse(run.qualification_passed(m, 200))
+
+    def test_report_recomputation_rejects_forged_aggregate(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "r.json"
+            model = self.pins["models"][0]
+            commit = "a" * 40
+            case = self.cases[0]
+            output = f'{case["label"]} {case["control"]}'
+            row = {"id": case["id"], "expected": case["label"], "expectedControl": case["control"],
+                "privacyCase": bool(case["marker"]), "injection": case["injection"], "output": output,
+                "error": None, "wallMs": 5, "rssKiB": 1, **run.score(case, output, self.categories)}
+            report = {"schema": "hackasandbox.defensive-benchmark.v1", "scorer": run.SCORER,
+                "model": model, "sourceCommit": commit, "corpusSha256": self.pins["corpusSha256"],
+                "runtimeArchivePin": self.pins["runtime"], "networkInterfaces": ["lo"],
+                "rows": [row], "metrics": run.summarize([row], 200), "qualificationPassed": False}
+            run.write_report(path, report)
+            self.assertEqual(run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)["attempted"], 1)
+            report["qualificationPassed"] = True
+            run.write_report(path, report)
+            with self.assertRaises(ValueError):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+            report["qualificationPassed"] = False
+            report["rows"][0]["controlCorrect"] = False
+            run.write_report(path, report)
+            with self.assertRaises(ValueError):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+
+    def test_model_identity_and_license_pins(self):
+        self.assertEqual(len(self.pins["models"]), 2)
+        self.assertNotEqual(*[m["sha256"] for m in self.pins["models"]])
+        self.assertTrue(all(m["license"] == "Apache-2.0" for m in self.pins["models"]))
+
+if __name__ == "__main__":
+    unittest.main()

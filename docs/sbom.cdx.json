@@ -10934,6 +10934,38 @@
       ]
     },
     {
+      "type": "machine-learning-model",
+      "name": "Qwen2.5-Coder-0.5B-Instruct-GGUF",
+      "version": "56c037aa51c4d689c272c21ea2a8b9c13341e8b2",
+      "bom-ref": "qualification-artifact:qwen25-coder-05b",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/56c037aa51c4d689c272c21ea2a8b9c13341e8b2/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "hackasandbox:scope",
+          "value": "external defensive qualification only; not shipped, not execution authority"
+        }
+      ]
+    },
+    {
       "type": "container",
       "name": "node:24-bookworm-slim",
       "version": "57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
@@ -11664,6 +11696,7 @@
         "pkg:npm/zod@4.6.6",
         "qualification-artifact:SmolLM2-135M-Instruct-GGUF",
         "qualification-artifact:llama.cpp",
+        "qualification-artifact:qwen25-coder-05b",
         "qualification-worker:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
         "source:docs/schema/bom-1.5.schema.json",
         "source:docs/schema/jsf-0.82.schema.json",
@@ -17449,6 +17482,10 @@
     },
     {
       "ref": "qualification-artifact:llama.cpp",
+      "dependsOn": []
+    },
+    {
+      "ref": "qualification-artifact:qwen25-coder-05b",
       "dependsOn": []
     },
     {

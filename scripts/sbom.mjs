@@ -17,9 +17,11 @@ const schemaRoot = 'vendor/cyclonedx-1.5/';
 // Draft-07 format assertions apply to the standard formats Ajv supports. The two
 // internationalized optional formats are not used by this generated BOM except
 // ASCII VCS URLs, which are validated as URI references.
-const ajv = new Ajv({ strict: false, allErrors: true, formats: {'idn-email':true} });
+const ajv = new Ajv({ strict: false, allErrors: true });
 addFormats(ajv);
 ajv.addFormat('iri-reference',ajv.formats['uri-reference']);
+// The generated inventory permits the conservative ASCII URI/email subset.
+ajv.addFormat('idn-email',ajv.formats.email);
 for (const name of ['spdx.schema.json','jsf-0.82.schema.json']) ajv.addSchema(json(schemaRoot + name));
 const official = ajv.compile(json(schemaRoot + 'bom-1.5.schema.json'));
 const lock = raw => {
@@ -138,6 +140,24 @@ export function repositoryInventory() {
     components.push({type,name,version:artifact[1],'bom-ref':'qualification-artifact:'+name,scope:'excluded',
       hashes:[{alg:'SHA-256',content:digest[1]}],externalReferences:[{type:'distribution',url:artifact[0]}],
       properties:[prop('scope','external qualification only, not shipped or an enabled runtime')]});
+  }
+  // External offline defensive qualification weights are not in the runtime bundle.
+  const modelPins = json('scripts/qualification/defensive/models.json');
+  const smol = modelPins.models.find(m => m.id === 'smollm2-135m');
+  const existing = components.find(c => c.name === 'SmolLM2-135M-Instruct-GGUF');
+  if (!smol || !existing || smol.sha256 !== existing.hashes[0].content || smol.revision !== existing.version)
+    throw Error('Defensive model pins differ from the existing qualification pin');
+  if (modelPins.models.length < 2 || new Set(modelPins.models.map(m => m.id)).size !== modelPins.models.length)
+    throw Error('Missing distinct defensive qualification model pins');
+  for (const m of modelPins.models.filter(m => m.id !== 'smollm2-135m')) {
+    if (!/^[a-f0-9]{40}$/.test(m.revision) || !/^[a-f0-9]{64}$/.test(m.sha256) ||
+        m.license !== 'Apache-2.0' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(m.repository) ||
+        !/^[A-Za-z0-9_.-]+\.gguf$/.test(m.file)) throw Error('Invalid defensive model pin');
+    components.push({type:'machine-learning-model',name:m.repository.split('/')[1],version:m.revision,
+      'bom-ref':'qualification-artifact:'+m.id,scope:'excluded',
+      hashes:[{alg:'SHA-256',content:m.sha256}],licenses:[{license:{id:m.license}}],
+      externalReferences:[{type:'distribution',url:'https://huggingface.co/'+m.repository+'/resolve/'+m.revision+'/'+m.file}],
+      properties:[prop('scope','external defensive qualification only; not shipped, not execution authority')]});
   }
   components.push(...actions.values(),...images.values());
   return components;
