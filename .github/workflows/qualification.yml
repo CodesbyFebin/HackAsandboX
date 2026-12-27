@@ -3,7 +3,7 @@ on:
   push:
     branches: [feat/bugython-integration-rc21]
   pull_request:
-    branches: [main]
+    branches: [main, feat/ultimate-5.0-max-rc1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -61,6 +64,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -82,6 +88,9 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -103,6 +112,19 @@ jobs:
           cp docs/sbom.cdx.json qualification-artifacts/sbom.cdx.json
           (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json > SHA256SUMS)
           git rev-parse HEAD > qualification-artifacts/source-commit.txt
+      - name: Reproduce and independently verify committed source archive
+        run: |
+          set -euo pipefail
+          python3 scripts/test-source-archive.py
+          mkdir -p /tmp/hs-first /tmp/hs-second
+          archive=HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip
+          python3 scripts/package-source.py "/tmp/hs-first/$archive"
+          python3 scripts/package-source.py "/tmp/hs-second/$archive"
+          cmp "/tmp/hs-first/$archive" "/tmp/hs-second/$archive"
+          hash="$(sha256sum "/tmp/hs-first/$archive" | cut -d ' ' -f1)"
+          python3 scripts/verify-source-archive.py "/tmp/hs-first/$archive" --archive-sha256 "$hash" --commit "$(git rev-parse HEAD)"
+          cp "/tmp/hs-first/$archive"* qualification-artifacts/
+          (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json "$archive" > SHA256SUMS)
       - name: Sign build provenance via GitHub OIDC and Sigstore
         uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
@@ -110,7 +132,11 @@ jobs:
       - name: Independently verify attestation against repository identity
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh attestation verify qualification-artifacts/hackasandbox-pages.tar.gz --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+        run: |
+          set -euo pipefail
+          for artifact in hackasandbox-pages.tar.gz HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip; do
+            gh attestation verify "qualification-artifacts/$artifact" --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+          done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: reproducible-pages-with-sbom
@@ -121,6 +147,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'

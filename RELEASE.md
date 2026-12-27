@@ -83,3 +83,18 @@ Workspace APIs are installation-wide operator endpoints under `/v1/workspaces`. 
 Set `SOVEREIGN_X402_URL` to an operator-managed loopback facilitator endpoint and `SOVEREIGN_X402_NETWORKS` to the explicit comma-separated network identifiers it supports. The control console can forward a bounded v2 `{paymentPayload,paymentRequirements}` request to `/verify` through `/v1/payments/verify`. It returns the verifier's reported validity, network and bounded reason; this application does not perform cryptographic chain verification itself.
 
 Settlement has no route or signing key in this adapter. It does not submit transactions, call a hosted facilitator, start a fee-payer service or enable billing. Verify-only service configuration is optional and remains disabled by default. The operator is responsible for auditing the local facilitator and its external RPC behavior. `GET /v1/integrations` reports configuration state without claiming live readiness.
+
+### Source preview verification (RC30 qualification)
+
+The source package includes an exact committed file manifest and internal
+`SHA256SUMS`; the packager writes an external `.zip.sha256` sidecar. Verify
+before extracting with the independently retained expected digest and commit:
+
+    python3 scripts/verify-source-archive.py preview.zip --archive-sha256 EXPECTED_SHA256 --commit EXPECTED_COMMIT
+
+`--integrity-only` checks internal consistency without a trusted identity.
+The offline verifier does not certify a signer or production runtime. The CI
+qualification workflow builds two matching ZIPs and, when same-repository OIDC
+attestation is available, separately attests and verifies the archive. The
+source preview excludes untracked runtime data and dependency caches; it is
+not a bundled air-gapped model/runtime image or a FINAL release.

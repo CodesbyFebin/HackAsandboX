@@ -33,6 +33,7 @@ jobs:
       - run: node scripts/build-pages.mjs
       - run: node scripts/check-pages.mjs
       - run: python3 -m unittest discover -s hacksandbox/tests -p 'test_*.py'
+      - run: python3 scripts/test-source-archive.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
