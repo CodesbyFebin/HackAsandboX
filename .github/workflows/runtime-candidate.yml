@@ -66,6 +66,8 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in {1..180}; do if curl -fsS http://127.0.0.1:8789/ >/dev/null; then break; fi; sleep 1; done
           curl -fsS http://127.0.0.1:8789/ >/dev/null
+          # Homepage HTML alone does not qualify the workspace database.
+          curl -fsS http://127.0.0.1:8789/api/hub | node -e 'let s="";process.stdin.on("data",c=>s+=c);process.stdin.on("end",()=>{const j=JSON.parse(s);if(j.user!==null||!Array.isArray(j.records)||j.records.length!==0||!Array.isArray(j.trash)||j.trash.length!==0)process.exit(1);});'
       - uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661
         with:
           subject-path: ${{ runner.temp }}/verified/*.zip
