@@ -135,3 +135,11 @@ CC-BY-NC-4.0: noncommercial restriction. Source reference only; not bundled.
 ## Vendored stylesheet
 
 The retained stylesheet and MIT notice are inventoried in [vendor/manifest.json](vendor/manifest.json), with reviewed upstream commit/path/blob evidence in [vendor/SOURCES.json](vendor/SOURCES.json). CI checks all vendor file bytes; see [provenance process](docs/wiki/Provenance.md).
+
+## CycloneDX 1.5 JSON schemas
+
+The official CycloneDX, SPDX and JSF schema files are retained verbatim from the
+CycloneDX specification 1.5 tag (commit `c320fc0f0b46873864927d9d5684eea7ba439728`).
+Apache-2.0 license and upstream blob evidence are retained in
+`vendor/cyclonedx-1.5/` and `vendor/SOURCES.json`. They are used for offline
+validation; no schema is downloaded during a build.

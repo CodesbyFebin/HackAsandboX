@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy_portal:
+        description: "Explicitly authorize public Pages deployment after validation"
+        type: boolean
+        default: false
+        required: true
   schedule:
     - cron: '17 */6 * * *'
 permissions:
@@ -20,21 +26,29 @@ jobs:
         with:
           node-version: '24'
       - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
       - run: node scripts/vendor-manifest.mjs --check
       - run: node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs
+      - run: node --test sovereign/qualification/bugython-read.test.mjs sovereign/qualification/bugython-rc22.test.mjs
+      - run: node scripts/test-evidence.mjs --check
+      - run: node scripts/sbom.mjs --check
+      - run: node scripts/bench.mjs --tasks 100
       - run: node_modules/.bin/tsc --noEmit
       - run: node_modules/.bin/eslint sovereign --max-warnings 0
+      - run: npm run lint
       - run: npm run build
       - run: node scripts/build-pages.mjs
       - run: node scripts/check-pages.mjs
       - run: python3 -m unittest discover -s hacksandbox/tests -p 'test_*.py'
+      - run: python3 scripts/test-source-archive.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_portal == true
         with:
           path: _site
           retention-days: 1
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.deploy_portal == true
     needs: build
     permissions:
       pages: write
@@ -47,3 +61,43 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: PostgreSQL migration, rollback and mirror tests
+        env:
+          SOVEREIGN_PG_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: node --experimental-strip-types --test sovereign/tests/postgres.test.mjs
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - run: npx --yes pnpm@11.25.0 exec playwright install --with-deps "${{ matrix.browser }}"
+      - run: node scripts/build-pages.mjs
+      - name: Chromium, Firefox and WebKit smoke test
+        run: node tests/browser-smoke.mjs "${{ matrix.browser }}"
+      - name: Live loopback portal interactions and Sovereign console
+        run: node scripts/qualification/browser.mjs "${{ matrix.browser }}"

@@ -1,0 +1,262 @@
+name: Sovereign infrastructure qualification
+on:
+  push:
+    branches: [feat/bugython-integration-rc21]
+  pull_request:
+    branches: [main, feat/ultimate-5.0-max-rc1]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sovereign-qualification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rootless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Start genuine rootless Docker (ephemeral runner)
+        shell: bash
+        run: |
+          set -euxo pipefail
+          if ! command -v dockerd-rootless-setuptool.sh >/dev/null 2>&1; then
+            # The runner image does not carry Docker's apt repository; add it so docker-ce-rootless-extras resolves.
+            sudo install -m 0755 -d /etc/apt/keyrings
+            curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y docker-ce-rootless-extras uidmap dbus-user-session slirp4netns
+          # Ubuntu 24.04 runner only: allow the unprivileged user namespace used by RootlessKit.
+          if sysctl kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          sudo mkdir -p /etc/systemd/system/user@.service.d
+          printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/delegate.conf
+          sudo systemctl daemon-reload
+          sudo loginctl enable-linger "$USER"
+          sudo systemctl restart "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+          dockerd-rootless-setuptool.sh install --force
+          export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+          for i in {1..30}; do if docker info >/dev/null 2>&1; then break; fi; sleep 1; done
+          docker info --format '{{json .SecurityOptions}}'
+          docker info --format '{{json .SecurityOptions}}' | grep -F 'name=rootless'
+          echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
+      - name: Resolve worker image to immutable digest
+        run: |
+          image=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+          docker pull "$image"
+          docker image inspect "$image" >/dev/null
+          echo "SOVEREIGN_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Kernel isolation and actual SIGKILL recovery
+        run: node scripts/qualification/rootless.mjs
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: node --test sovereign/qualification/bugython-preflight.test.mjs
+      - run: node scripts/qualification/recovery.mjs recovery-evidence.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sqlite-disaster-recovery
+          path: recovery-evidence.json
+          if-no-files-found: error
+  provenance:
+    # Attest only same-repository PRs or explicit workflow dispatches. Never expose write tokens to forks.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories before artifact attestation
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
+      - name: Build and compare two deterministic static portal archives
+        run: |
+          set -euxo pipefail
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export LC_ALL=C
+          node scripts/sbom.mjs --check
+          for attempt in 1 2; do
+            rm -rf _site
+            node scripts/build-pages.mjs
+            tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf - -C _site . | gzip -n > "pages-$attempt.tar.gz"
+          done
+          cmp pages-1.tar.gz pages-2.tar.gz
+          mkdir -p qualification-artifacts
+          mv pages-1.tar.gz qualification-artifacts/hackasandbox-pages.tar.gz
+          cp docs/sbom.cdx.json qualification-artifacts/sbom.cdx.json
+          (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json > SHA256SUMS)
+          git rev-parse HEAD > qualification-artifacts/source-commit.txt
+      - name: Reproduce and independently verify committed source archive
+        run: |
+          set -euo pipefail
+          python3 scripts/test-source-archive.py
+          mkdir -p /tmp/hs-first /tmp/hs-second
+          archive=HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip
+          python3 scripts/package-source.py "/tmp/hs-first/$archive"
+          python3 scripts/package-source.py "/tmp/hs-second/$archive"
+          cmp "/tmp/hs-first/$archive" "/tmp/hs-second/$archive"
+          hash="$(sha256sum "/tmp/hs-first/$archive" | cut -d ' ' -f1)"
+          python3 scripts/verify-source-archive.py "/tmp/hs-first/$archive" --archive-sha256 "$hash" --commit "$(git rev-parse HEAD)"
+          cp "/tmp/hs-first/$archive"* qualification-artifacts/
+          (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json "$archive" > SHA256SUMS)
+      - name: Sign build provenance via GitHub OIDC and Sigstore
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: qualification-artifacts/*
+      - name: Independently verify attestation against repository identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for artifact in hackasandbox-pages.tar.gz HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip; do
+            gh attestation verify "qualification-artifacts/$artifact" --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+          done
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: reproducible-pages-with-sbom
+          path: qualification-artifacts/
+          if-no-files-found: error
+  gguf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Download the pinned llama.cpp build and the pinned GGUF model
+        shell: bash
+        run: |
+          set -euxo pipefail
+          curl -sL -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13717/llama-b13717-bin-ubuntu-x64.tar.gz
+          echo "913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81  llama.tar.gz" | sha256sum -c -
+          tar xzf llama.tar.gz
+          curl -sL -o model.gguf "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+          echo "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d  model.gguf" | sha256sum -c -
+      - name: Offline GGUF inference qualification
+        env:
+          LLAMA_CLI: ./llama-b13717/llama-cli
+          GGUF_MODEL: model.gguf
+          GGUF_SHA256: 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d
+        run: node scripts/qualification/gguf.mjs gguf-evidence.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gguf-qualification
+          path: gguf-evidence.json
+          if-no-files-found: error
+  defensive-benchmark:
+    # A separate advisory-only quality gate. Never authorizes runtime jobs.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [smollm2-135m, qwen25-coder-05b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Validate frozen corpus and scorer
+        run: |
+          python3 -m unittest discover -s scripts/qualification/defensive -p test_run.py -v
+          python3 scripts/qualification/defensive/run.py --validate-only
+      - name: Fetch exact reviewed model and runtime bytes
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pins=scripts/qualification/defensive/models.json
+          url="$(jq -er '.runtime.url' "$pins")"
+          runtime_sha="$(jq -er '.runtime.archiveSha256' "$pins")"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o llama.tar.gz "$url"
+          printf '%s  llama.tar.gz\n' "$runtime_sha" | sha256sum -c -
+          tar xzf llama.tar.gz
+          model="$(jq -ce --arg id "$MODEL_ID" '.models[] | select(.id == $id)' "$pins")"
+          repo="$(jq -er '.repository' <<<"$model")"
+          revision="$(jq -er '.revision' <<<"$model")"
+          file="$(jq -er '.file' <<<"$model")"
+          model_sha="$(jq -er '.sha256' <<<"$model")"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
+          printf '%s  defensive-model.gguf\n' "$model_sha" | sha256sum -c -
+          test -x ./llama-b13717/llama-server
+      - name: Run 200 defensive cases without external network access
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          # Remove all non-loopback network interfaces before loading any model.
+          # Drop root before the evaluator and llama-server process start.
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
+            python3 scripts/qualification/defensive/run.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
+      - name: Recompute saved scores, including negative and partial reports
+        if: always()
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f defensive-benchmark.json; then
+            python3 scripts/qualification/defensive/run.py --verify-report defensive-benchmark.json --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
+          else
+            echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
+            exit 1
+          fi
+      - name: Attest retained raw benchmark evidence
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: defensive-benchmark.json
+      - name: Verify benchmark report attestation against repository workflow
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: defensive-benchmark-${{ matrix.model }}
+          path: |
+            defensive-benchmark.json
+            defensive-benchmark-status.txt
+          if-no-files-found: error

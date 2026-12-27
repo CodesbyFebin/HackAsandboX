@@ -1,9 +1,9 @@
 import {env} from 'cloudflare:workers';
 import {nextScheduledCheck} from './feed-sources';
-import {UPDATE_SOURCES,fetchUpdateSource,isRecent,UPDATE_INTERVAL_MS,type UpdateItem} from './update-feeds';
+import {UPDATE_SOURCES,fetchUpdateSource,isRecent,type UpdateItem} from './update-feeds';
 export async function getUpdates(){
  if(!env.DB)throw Error('Update storage unavailable');
- const rows=await env.DB.prepare("SELECT id,body FROM sync_state WHERE id LIKE 'feed:%'").all();const states=new Map(rows.results.map((r:any)=>[r.id,JSON.parse(r.body)]));
+ const rows=await env.DB.prepare("SELECT id,body FROM sync_state WHERE id LIKE 'feed:%'").all();const states=new Map((rows.results as {id:string;body:string}[]).map(r=>[r.id,JSON.parse(r.body)]));
  const feeds=UPDATE_SOURCES.map(source=>({...source,...(states.get('feed:'+source.id)||{status:'never-run',items:[],checkedAt:null,lastSuccess:null,error:null})}));
  const seen=new Set<string>();const items:UpdateItem[]=feeds.flatMap(f=>f.items).sort((a,b)=>Date.parse(b.publishedAt||b.firstSeenAt)-Date.parse(a.publishedAt||a.firstSeenAt)).filter(item=>{if(seen.has(item.url))return false;seen.add(item.url);return true});
  const checks=feeds.map(f=>f.checkedAt).filter(Boolean).sort();const checkedAt=checks.at(-1)||null;

@@ -1,0 +1,2551 @@
+{
+  "after": {
+    "advisories": [],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0
+    }
+  },
+  "baseline_commit": "38ed36ed3473af7a8258daa4663d021615269516",
+  "baseline_lock_sha256": "cb94348a04d1e5dcd22c248c9dcc303a566211d3c1e53dc9b89c4fb58f9d6ae5",
+  "before": {
+    "advisories": [
+      {
+        "affected_versions": [
+          "0.18.20"
+        ],
+        "dependency_paths": [
+          ".>drizzle-kit>@esbuild-kit/esm-loader>@esbuild-kit/core-utils>esbuild"
+        ],
+        "id": 1102341,
+        "package": "esbuild",
+        "patched_versions": ">=0.25.0",
+        "severity": "moderate",
+        "title": "esbuild enables any website to send any requests to the development server and read the response",
+        "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99"
+      },
+      {
+        "affected_versions": [
+          "8.18.0"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>ws",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>ws",
+          ".>@cloudflare/vite-plugin>ws",
+          ".>wrangler>miniflare>ws"
+        ],
+        "id": 1119108,
+        "package": "ws",
+        "patched_versions": ">=8.20.1",
+        "severity": "moderate",
+        "title": "ws: Uninitialized memory disclosure",
+        "url": "https://github.com/advisories/GHSA-58qx-3vcg-4xpx"
+      },
+      {
+        "affected_versions": [
+          "0.27.3",
+          "0.28.0"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite>esbuild",
+          ".>@cloudflare/vite-plugin>vite>tsx>esbuild",
+          ".>@cloudflare/vite-plugin>wrangler>esbuild",
+          ".>@vitejs/plugin-react>vite>esbuild",
+          ".>@vitejs/plugin-react>vite>tsx>esbuild",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>esbuild",
+          ".>@vitejs/plugin-rsc>vite>esbuild",
+          ".>@vitejs/plugin-rsc>vite>tsx>esbuild",
+          ".>@vitejs/plugin-rsc>vitefu>vite>esbuild",
+          ".>@vitejs/plugin-rsc>vitefu>vite>tsx>esbuild",
+          ".>drizzle-kit>tsx>esbuild",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>esbuild",
+          ".>vinext>@vitejs/plugin-react>vite>esbuild",
+          ".>vinext>@vitejs/plugin-react>vite>tsx>esbuild",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>esbuild",
+          ".>vinext>@vitejs/plugin-rsc>vite>esbuild",
+          ".>vinext>@vitejs/plugin-rsc>vite>tsx>esbuild",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite>esbuild",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite>tsx>esbuild",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>esbuild",
+          ".>vinext>vite>esbuild",
+          ".>vinext>vite>tsx>esbuild",
+          ".>vite>esbuild",
+          ".>vite>tsx>esbuild",
+          ".>wrangler>esbuild"
+        ],
+        "id": 1120680,
+        "package": "esbuild",
+        "patched_versions": ">=0.28.1",
+        "severity": "low",
+        "title": "esbuild allows arbitrary file read when running the development server on Windows",
+        "url": "https://github.com/advisories/GHSA-g7r4-m6w7-qqqr"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1120786,
+        "package": "vite",
+        "patched_versions": ">=8.0.16",
+        "severity": "moderate",
+        "title": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+        "url": "https://github.com/advisories/GHSA-v6wh-96g9-6wx3"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1121187,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "high",
+        "title": "undici vulnerable to TLS certificate validation bypass via dropped requestTls in SOCKS5 ProxyAgent",
+        "url": "https://github.com/advisories/GHSA-vmh5-mc38-953g"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1121241,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+        "url": "https://github.com/advisories/GHSA-p88m-4jfj-68fv"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1121247,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "high",
+        "title": "undici vulnerable to cross-origin request routing via SOCKS5 proxy pool reuse",
+        "url": "https://github.com/advisories/GHSA-hm92-r4w5-c3mj"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1121254,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "low",
+        "title": "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+        "url": "https://github.com/advisories/GHSA-g8m3-5g58-fq7m"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1121428,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to cross-user information disclosure via shared cache whitespace bypass",
+        "url": "https://github.com/advisories/GHSA-pr7r-676h-xcf6"
+      },
+      {
+        "affected_versions": [
+          "4.1.1"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint>@eslint/eslintrc>js-yaml"
+        ],
+        "id": 1121860,
+        "package": "js-yaml",
+        "patched_versions": ">=4.2.0",
+        "severity": "moderate",
+        "title": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+        "url": "https://github.com/advisories/GHSA-h67p-54hq-rp68"
+      },
+      {
+        "affected_versions": [
+          "8.18.0"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>ws",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>ws",
+          ".>@cloudflare/vite-plugin>ws",
+          ".>wrangler>miniflare>ws"
+        ],
+        "id": 1123259,
+        "package": "ws",
+        "patched_versions": ">=8.21.0",
+        "severity": "high",
+        "title": "ws: Memory exhaustion DoS from tiny fragments and data chunks",
+        "url": "https://github.com/advisories/GHSA-96hv-2xvq-fx4p"
+      },
+      {
+        "affected_versions": [
+          "7.29.0"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core",
+          ".>next>styled-jsx>@babel/core",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core"
+        ],
+        "id": 1123528,
+        "package": "@babel/core",
+        "patched_versions": ">=7.29.6",
+        "severity": "low",
+        "title": "@babel/core: Arbitrary File Read via sourceMappingURL Comment",
+        "url": "https://github.com/advisories/GHSA-4x5r-pxfx-6jf8"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1123897,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.16",
+        "severity": "high",
+        "title": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+        "url": "https://github.com/advisories/GHSA-3jxr-9vmj-r5cp"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1123898,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.7",
+        "severity": "high",
+        "title": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+        "url": "https://github.com/advisories/GHSA-3jxr-9vmj-r5cp"
+      },
+      {
+        "affected_versions": [
+          "4.1.1"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint>@eslint/eslintrc>js-yaml"
+        ],
+        "id": 1123911,
+        "package": "js-yaml",
+        "patched_versions": ">=4.3.0",
+        "severity": "high",
+        "title": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+        "url": "https://github.com/advisories/GHSA-52cp-r559-cp3m"
+      },
+      {
+        "affected_versions": [
+          "19.2.6"
+        ],
+        "dependency_paths": [
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack",
+          ".>react-server-dom-webpack",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack",
+          ".>vinext>react-server-dom-webpack"
+        ],
+        "id": 1124314,
+        "package": "react-server-dom-webpack",
+        "patched_versions": ">=19.2.8",
+        "severity": "high",
+        "title": "react-server-dom: Denial of Service in Server Functions",
+        "url": "https://github.com/advisories/GHSA-wx67-qw84-cm4g"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1130588,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.17",
+        "severity": "high",
+        "title": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+        "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1130591,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.8",
+        "severity": "high",
+        "title": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+        "url": "https://github.com/advisories/GHSA-mh99-v99m-4gvg"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1130715,
+        "package": "undici",
+        "patched_versions": ">=7.29.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to downstream response desynchronization via retry interceptor",
+        "url": "https://github.com/advisories/GHSA-8xcm-r25x-g524"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1130718,
+        "package": "undici",
+        "patched_versions": ">=7.29.0",
+        "severity": "high",
+        "title": "undici vulnerable to cross-user information disclosure and parse-time crash via degenerate private cache directives",
+        "url": "https://github.com/advisories/GHSA-4cwx-7wf7-3272"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1130726,
+        "package": "undici",
+        "patched_versions": ">=7.29.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+        "url": "https://github.com/advisories/GHSA-m8rv-5g2x-5cg5"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1130729,
+        "package": "undici",
+        "patched_versions": ">=7.29.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to cross-user information disclosure via whitespace around equals in Cache-Control directives",
+        "url": "https://github.com/advisories/GHSA-jr45-8vmc-qm54"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1130731,
+        "package": "undici",
+        "patched_versions": ">=7.29.0",
+        "severity": "moderate",
+        "title": "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+        "url": "https://github.com/advisories/GHSA-v3r7-h72x-cjcm"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1130734,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.9",
+        "severity": "high",
+        "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+        "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1130737,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.18",
+        "severity": "high",
+        "title": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+        "url": "https://github.com/advisories/GHSA-rgw5-rvv9-x895"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1137242,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "low",
+        "title": "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+        "url": "https://github.com/advisories/GHSA-35p6-xmwp-9g52"
+      },
+      {
+        "affected_versions": [
+          "4.1.1"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint>@eslint/eslintrc>js-yaml"
+        ],
+        "id": 1138115,
+        "package": "js-yaml",
+        "patched_versions": ">=4.3.1",
+        "severity": "high",
+        "title": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+        "url": "https://github.com/advisories/GHSA-5p4m-2wfm-xmqj"
+      },
+      {
+        "affected_versions": [
+          "4.28.2"
+        ],
+        "dependency_paths": [
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist",
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>react-server-dom-webpack>webpack>browserslist",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist",
+          ".>vinext>react-server-dom-webpack>webpack>browserslist"
+        ],
+        "id": 1153171,
+        "package": "browserslist",
+        "patched_versions": ">=4.28.7",
+        "severity": "high",
+        "title": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM",
+        "url": "https://github.com/advisories/GHSA-c83g-rgw3-j3cx"
+      },
+      {
+        "affected_versions": [
+          "4.28.2"
+        ],
+        "dependency_paths": [
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist",
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>react-server-dom-webpack>webpack>browserslist",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist",
+          ".>vinext>react-server-dom-webpack>webpack>browserslist"
+        ],
+        "id": 1153172,
+        "package": "browserslist",
+        "patched_versions": ">=4.28.7",
+        "severity": "high",
+        "title": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)",
+        "url": "https://github.com/advisories/GHSA-73wf-gq98-2v4g"
+      },
+      {
+        "affected_versions": [
+          "0.7.4"
+        ],
+        "dependency_paths": [
+          ".>vinext>@vercel/og>satori>@shuding/opentype.js>fflate"
+        ],
+        "id": 1164783,
+        "package": "fflate",
+        "patched_versions": ">=0.7.5",
+        "severity": "moderate",
+        "title": "fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives",
+        "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98"
+      },
+      {
+        "affected_versions": [
+          "2.10.30"
+        ],
+        "dependency_paths": [
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist>baseline-browser-mapping",
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core>@babel/helper-compilation-targets>browserslist>baseline-browser-mapping",
+          ".>next>baseline-browser-mapping",
+          ".>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist>baseline-browser-mapping",
+          ".>react-server-dom-webpack>webpack>browserslist>baseline-browser-mapping",
+          ".>vinext>@unpic/react>next>baseline-browser-mapping",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>browserslist>baseline-browser-mapping",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>browserslist>baseline-browser-mapping",
+          ".>vinext>react-server-dom-webpack>webpack>browserslist>baseline-browser-mapping"
+        ],
+        "id": 1193686,
+        "package": "baseline-browser-mapping",
+        "patched_versions": ">=2.11.0",
+        "severity": "moderate",
+        "title": "baseline-browser-mapping process termination on invalid input causes denial of service",
+        "url": "https://github.com/advisories/GHSA-w5vr-8v7q-w6rv"
+      },
+      {
+        "affected_versions": [
+          "4.1.1"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>js-yaml",
+          ".>eslint>@eslint/eslintrc>js-yaml"
+        ],
+        "id": 1193727,
+        "package": "js-yaml",
+        "patched_versions": ">=4.3.2",
+        "severity": "high",
+        "title": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+        "url": "https://github.com/advisories/GHSA-2883-xcg3-v3hh"
+      },
+      {
+        "affected_versions": [
+          "2.0.2"
+        ],
+        "dependency_paths": [
+          ".>vinext>image-size"
+        ],
+        "id": 1239765,
+        "package": "image-size",
+        "patched_versions": ">=2.0.3",
+        "severity": "high",
+        "title": "image-size: JXL and HEIF parsers allow denial of service through infinite loops",
+        "url": "https://github.com/advisories/GHSA-5p2g-fcmc-qvqq"
+      },
+      {
+        "affected_versions": [
+          "2.0.2"
+        ],
+        "dependency_paths": [
+          ".>vinext>image-size"
+        ],
+        "id": 1239766,
+        "package": "image-size",
+        "patched_versions": ">=2.0.3",
+        "severity": "high",
+        "title": "image-size: ICNS parser allows denial of service through an infinite loop",
+        "url": "https://github.com/advisories/GHSA-w3rx-r6r6-pgpr"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240036,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Denial of Service via orphaned RetryHandler response body",
+        "url": "https://github.com/advisories/GHSA-pmjh-fq2x-6v4x"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240038,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "low",
+        "title": "undici vulnerable to downstream response splitting via retry interceptor",
+        "url": "https://github.com/advisories/GHSA-r53p-7pc4-xj5r"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240041,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "high",
+        "title": "undici vulnerable to Denial of Service via unrequested WebSocket subprotocol",
+        "url": "https://github.com/advisories/GHSA-rfgv-xxqx-mfg5"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240044,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Denial of Service via unbounded decompression of compressed responses",
+        "url": "https://github.com/advisories/GHSA-3xpg-4rpp-hhhm"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240046,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to cross-user cookie disclosure via Set-Cookie caching in shared caches",
+        "url": "https://github.com/advisories/GHSA-2jfj-6hjv-fm6j"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240048,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "low",
+        "title": "undici vulnerable to response truncation via oversized chunked responses in the dump interceptor",
+        "url": "https://github.com/advisories/GHSA-2gqq-gqf2-x968"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240050,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "high",
+        "title": "undici vulnerable to TLS certificate validation bypass via dropped connect options in BalancedPool",
+        "url": "https://github.com/advisories/GHSA-w293-vg96-wgc3"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240052,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "low",
+        "title": "undici vulnerable to caching and replay of unsafe HTTP method responses",
+        "url": "https://github.com/advisories/GHSA-8436-99hf-9mmv"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1240055,
+        "package": "undici",
+        "patched_versions": ">=7.29.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Denial of Service via WebSocketStream unclean close",
+        "url": "https://github.com/advisories/GHSA-rx4f-c7p8-82vq"
+      },
+      {
+        "affected_versions": [
+          "3.1.7"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>ajv-formats>ajv>fast-uri",
+          ".>@hookform/resolvers>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>ajv-formats>ajv>fast-uri",
+          ".>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri"
+        ],
+        "id": 1240091,
+        "package": "fast-uri",
+        "patched_versions": ">=3.1.8",
+        "severity": "moderate",
+        "title": "fast-uri vulnerable to inconsistent host case normalization via percent-encoded octets",
+        "url": "https://github.com/advisories/GHSA-hrr3-gc8f-f4qj"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1240100,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.21",
+        "severity": "moderate",
+        "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+        "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1240103,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.12",
+        "severity": "moderate",
+        "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+        "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1240104,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.20",
+        "severity": "high",
+        "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+        "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1240107,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.11",
+        "severity": "high",
+        "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+        "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7"
+      },
+      {
+        "affected_versions": [
+          "1.1.14"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-react>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>eslint>minimatch>brace-expansion",
+          ".>eslint>@eslint/config-array>minimatch>brace-expansion",
+          ".>eslint>@eslint/eslintrc>minimatch>brace-expansion",
+          ".>eslint>minimatch>brace-expansion"
+        ],
+        "id": 1240108,
+        "package": "brace-expansion",
+        "patched_versions": ">=1.1.19",
+        "severity": "high",
+        "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+        "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+      },
+      {
+        "affected_versions": [
+          "5.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch>brace-expansion",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch>brace-expansion"
+        ],
+        "id": 1240111,
+        "package": "brace-expansion",
+        "patched_versions": ">=5.0.10",
+        "severity": "high",
+        "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion",
+        "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p"
+      },
+      {
+        "affected_versions": [
+          "1.2.1"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite>postcss>source-map-js",
+          ".>@tailwindcss/postcss>@tailwindcss/node>source-map-js",
+          ".>@tailwindcss/postcss>postcss>source-map-js",
+          ".>@vitejs/plugin-react>vite>postcss>source-map-js",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>postcss>source-map-js",
+          ".>@vitejs/plugin-rsc>vite>postcss>source-map-js",
+          ".>@vitejs/plugin-rsc>vitefu>vite>postcss>source-map-js",
+          ".>next>postcss>source-map-js",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>postcss>source-map-js",
+          ".>vinext>@unpic/react>next>postcss>source-map-js",
+          ".>vinext>@vitejs/plugin-react>vite>postcss>source-map-js",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>postcss>source-map-js",
+          ".>vinext>@vitejs/plugin-rsc>vite>postcss>source-map-js",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite>postcss>source-map-js",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>postcss>source-map-js",
+          ".>vinext>vite>postcss>source-map-js",
+          ".>vite>postcss>source-map-js"
+        ],
+        "id": 1241209,
+        "package": "source-map-js",
+        "patched_versions": ">=1.2.2",
+        "severity": "high",
+        "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+        "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q"
+      },
+      {
+        "affected_versions": [
+          "0.35.4"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>sharp",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>sharp",
+          ".>wrangler>miniflare>sharp"
+        ],
+        "id": 1241331,
+        "package": "sharp",
+        "patched_versions": ">=0.35.5",
+        "severity": "high",
+        "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+        "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1242624,
+        "package": "vite",
+        "patched_versions": ">=8.1.6",
+        "severity": "moderate",
+        "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+        "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1242653,
+        "package": "vite",
+        "patched_versions": ">=8.1.6",
+        "severity": "moderate",
+        "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+        "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1242660,
+        "package": "vite",
+        "patched_versions": ">=8.1.6",
+        "severity": "high",
+        "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+        "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1242726,
+        "package": "vite",
+        "patched_versions": ">=8.1.6",
+        "severity": "low",
+        "title": "Vite: Cross origin script execution through Vite custom middleware",
+        "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1242732,
+        "package": "vite",
+        "patched_versions": ">=8.1.6",
+        "severity": "moderate",
+        "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+        "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22"
+      },
+      {
+        "affected_versions": [
+          "3.25.76"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>zod",
+          ".>eslint-config-next>eslint-plugin-react-hooks>zod",
+          ".>eslint-config-next>eslint-plugin-react-hooks>zod-validation-error>zod",
+          ".>zod"
+        ],
+        "id": 1243066,
+        "package": "zod",
+        "patched_versions": ">=4.6.6",
+        "severity": "high",
+        "title": "Zod can exhaust memory while validating oversized constrained collections",
+        "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243078,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+        "url": "https://github.com/advisories/GHSA-4qv8-2p9j-2685"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243081,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+        "url": "https://github.com/advisories/GHSA-f72v-6w45-q472"
+      },
+      {
+        "affected_versions": [
+          "3.1.7"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>ajv-formats>ajv>fast-uri",
+          ".>@hookform/resolvers>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>ajv-formats>ajv>fast-uri",
+          ".>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri"
+        ],
+        "id": 1243098,
+        "package": "fast-uri",
+        "patched_versions": ">=3.1.9",
+        "severity": "moderate",
+        "title": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+        "url": "https://github.com/advisories/GHSA-w74x-v6f9-j3xg"
+      },
+      {
+        "affected_versions": [
+          "3.1.7"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>ajv-formats>ajv>fast-uri",
+          ".>@hookform/resolvers>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>ajv-formats>ajv>fast-uri",
+          ".>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri"
+        ],
+        "id": 1243101,
+        "package": "fast-uri",
+        "patched_versions": ">=3.1.9",
+        "severity": "low",
+        "title": "fast-uri vulnerable to improper path equivalence in relative reference normalization",
+        "url": "https://github.com/advisories/GHSA-xhq7-xmqj-769h"
+      },
+      {
+        "affected_versions": [
+          "3.1.7"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>ajv-formats>ajv>fast-uri",
+          ".>@hookform/resolvers>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>ajv-formats>ajv>fast-uri",
+          ".>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri"
+        ],
+        "id": 1243104,
+        "package": "fast-uri",
+        "patched_versions": ">=3.1.9",
+        "severity": "moderate",
+        "title": "fast-uri vulnerable to host confusion via unchecked WHATWG host canonicalization",
+        "url": "https://github.com/advisories/GHSA-wjr9-j795-jxcr"
+      },
+      {
+        "affected_versions": [
+          "3.1.7"
+        ],
+        "dependency_paths": [
+          ".>@hookform/resolvers>ajv-formats>ajv>fast-uri",
+          ".>@hookform/resolvers>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>ajv-formats>ajv>fast-uri",
+          ".>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>schema-utils>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-formats>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv-keywords>ajv>fast-uri",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>schema-utils>ajv>fast-uri"
+        ],
+        "id": 1243107,
+        "package": "fast-uri",
+        "patched_versions": ">=3.1.9",
+        "severity": "low",
+        "title": "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references",
+        "url": "https://github.com/advisories/GHSA-333x-w4r6-6crp"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243113,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "high",
+        "title": "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+        "url": "https://github.com/advisories/GHSA-xjj6-f33q-929c"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1243434,
+        "package": "vite",
+        "patched_versions": ">=8.0.16",
+        "severity": "moderate",
+        "title": "vite: `server.fs.deny` bypass on Windows alternate paths",
+        "url": "https://github.com/advisories/GHSA-fx2h-pf6j-xcff"
+      },
+      {
+        "affected_versions": [
+          "0.16.0"
+        ],
+        "dependency_paths": [
+          ".>vinext>@vercel/og>satori"
+        ],
+        "id": 1243436,
+        "package": "satori",
+        "patched_versions": ">=0.33.5",
+        "severity": "moderate",
+        "title": "Satori-generated SVG has improper escaping",
+        "url": "https://github.com/advisories/GHSA-wx4j-mvgx-mqwp"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243473,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "high",
+        "title": "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+        "url": "https://github.com/advisories/GHSA-4w7w-5xrc-9h26"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243475,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "high",
+        "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+        "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243478,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "high",
+        "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+        "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243481,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "moderate",
+        "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+        "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1243484,
+        "package": "undici",
+        "patched_versions": ">=7.30.1",
+        "severity": "moderate",
+        "title": "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+        "url": "https://github.com/advisories/GHSA-55wc-3pg8-jfw6"
+      },
+      {
+        "affected_versions": [
+          "7.24.8"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>undici",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>undici",
+          ".>wrangler>miniflare>undici"
+        ],
+        "id": 1244533,
+        "package": "undici",
+        "patched_versions": ">=7.28.0",
+        "severity": "high",
+        "title": "undici WebSocket client vulnerable to denial of service via fragment count bypass",
+        "url": "https://github.com/advisories/GHSA-vxpw-j846-p89q"
+      },
+      {
+        "affected_versions": [
+          "10.2.5"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch"
+        ],
+        "id": 1244623,
+        "package": "minimatch",
+        "patched_versions": ">=11.0.1",
+        "severity": "moderate",
+        "title": "minimatch has potential denial of service via globparts amplification",
+        "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+      },
+      {
+        "affected_versions": [
+          "5.11.2"
+        ],
+        "dependency_paths": [
+          ".>fast-xml-parser"
+        ],
+        "id": 1246029,
+        "package": "fast-xml-parser",
+        "patched_versions": ">=5.12.0",
+        "severity": "low",
+        "title": "fast-xml-parser: Quadratic CPU consumption scanning unterminated stop-node tags",
+        "url": "https://github.com/advisories/GHSA-474x-hrwr-fgx4"
+      },
+      {
+        "affected_versions": [
+          "19.2.6"
+        ],
+        "dependency_paths": [
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack",
+          ".>react-server-dom-webpack",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack",
+          ".>vinext>react-server-dom-webpack"
+        ],
+        "id": 1246055,
+        "package": "react-server-dom-webpack",
+        "patched_versions": ">=19.2.9",
+        "severity": "critical",
+        "title": "React: Unauthenticated Remote Code Execution in React Server Components",
+        "url": "https://github.com/advisories/GHSA-xqc2-xf4c-x3h3"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1247486,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: Information disclosure across root params when a 'use cache' function is called through unstable_cache()",
+        "url": "https://github.com/advisories/GHSA-mfr8-8qww-v76h"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1247712,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: Cache leak across root param values in nested 'use cache' functions via delayed inner stream metadata",
+        "url": "https://github.com/advisories/GHSA-vc7v-qv4w-wrv8"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1248078,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: SVG rejection bypass in the image optimization",
+        "url": "https://github.com/advisories/GHSA-7qx7-33qx-rqx2"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1248080,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes",
+        "url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1248083,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses",
+        "url": "https://github.com/advisories/GHSA-pc58-hwjq-p385"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1248084,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments",
+        "url": "https://github.com/advisories/GHSA-rhh4-g77r-r9qj"
+      },
+      {
+        "affected_versions": [
+          "16.4.2"
+        ],
+        "dependency_paths": [
+          ".>next",
+          ".>vinext>@unpic/react>next"
+        ],
+        "id": 1248085,
+        "package": "next",
+        "patched_versions": ">=16.4.5",
+        "severity": "moderate",
+        "title": "Next.js: Cache poisoning of shared fallback shells in Cache Components via request-supplied placeholder route params",
+        "url": "https://github.com/advisories/GHSA-vvgp-ww4w-46vf"
+      },
+      {
+        "affected_versions": [
+          "7.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react>eslint>cross-spawn",
+          ".>eslint-config-next>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>eslint>cross-spawn",
+          ".>eslint>cross-spawn"
+        ],
+        "id": 1250823,
+        "package": "cross-spawn",
+        "patched_versions": ">=7.1.0",
+        "severity": "critical",
+        "title": "cross-spawn: Command injection on Windows when spawning batch files",
+        "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m"
+      },
+      {
+        "affected_versions": [
+          "8.18.0"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>ws",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>ws",
+          ".>@cloudflare/vite-plugin>ws",
+          ".>wrangler>miniflare>ws"
+        ],
+        "id": 1251030,
+        "package": "ws",
+        "patched_versions": ">=8.23.0",
+        "severity": "high",
+        "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+        "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+      },
+      {
+        "affected_versions": [
+          "10.2.5"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch"
+        ],
+        "id": 1251034,
+        "package": "minimatch",
+        "patched_versions": ">=11.0.8",
+        "severity": "moderate",
+        "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+        "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+      },
+      {
+        "affected_versions": [
+          "5.47.1"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite>terser",
+          ".>@vitejs/plugin-react>vite>terser",
+          ".>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>terser",
+          ".>@vitejs/plugin-rsc>vite>terser",
+          ".>@vitejs/plugin-rsc>vitefu>vite>terser",
+          ".>react-server-dom-webpack>webpack>terser-webpack-plugin>terser",
+          ".>vinext>@vitejs/plugin-react>vite>terser",
+          ".>vinext>@vitejs/plugin-rsc>react-server-dom-webpack>webpack>terser-webpack-plugin>terser",
+          ".>vinext>@vitejs/plugin-rsc>vite>terser",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite>terser",
+          ".>vinext>react-server-dom-webpack>webpack>terser-webpack-plugin>terser",
+          ".>vinext>vite>terser",
+          ".>vite>terser"
+        ],
+        "id": 1251040,
+        "package": "terser",
+        "patched_versions": ">=5.51.3",
+        "severity": "moderate",
+        "title": "Terser: Input sourcemap sourcesContent leaks, revealing input source code",
+        "url": "https://github.com/advisories/GHSA-6jpm-p5cq-9q44"
+      },
+      {
+        "affected_versions": [
+          "5.11.2"
+        ],
+        "dependency_paths": [
+          ".>fast-xml-parser"
+        ],
+        "id": 1251098,
+        "package": "fast-xml-parser",
+        "patched_versions": ">=5.12.1",
+        "severity": "moderate",
+        "title": "fast-xml-parser: Quadratic-time (ReDoS-class) denial of service in XMLValidator attribute scanner, default options",
+        "url": "https://github.com/advisories/GHSA-7cfw-w2rf-f3jc"
+      },
+      {
+        "affected_versions": [
+          "7.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react>eslint>cross-spawn",
+          ".>eslint-config-next>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>eslint>cross-spawn",
+          ".>eslint>cross-spawn"
+        ],
+        "id": 1251546,
+        "package": "cross-spawn",
+        "patched_versions": ">=7.1.0",
+        "severity": "high",
+        "title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+        "url": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh"
+      },
+      {
+        "affected_versions": [
+          "7.0.6"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>@next/eslint-plugin-next>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-import>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-jsx-a11y>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react-hooks>eslint>cross-spawn",
+          ".>eslint-config-next>eslint-plugin-react>eslint>cross-spawn",
+          ".>eslint-config-next>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@eslint-community/eslint-utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>eslint>cross-spawn",
+          ".>eslint-config-next>typescript-eslint>eslint>cross-spawn",
+          ".>eslint>cross-spawn"
+        ],
+        "id": 1251581,
+        "package": "cross-spawn",
+        "patched_versions": ">=7.1.1",
+        "severity": "high",
+        "title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+        "url": "https://github.com/advisories/GHSA-w3gc-668g-rf8f"
+      },
+      {
+        "affected_versions": [
+          "7.8.5"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>miniflare>sharp>semver",
+          ".>@cloudflare/vite-plugin>wrangler>miniflare>sharp>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>is-bun-module>semver",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-typescript>is-bun-module>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>semver",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>semver",
+          ".>next>sharp>semver",
+          ".>vinext>@unpic/react>next>sharp>semver",
+          ".>wrangler>miniflare>sharp>semver"
+        ],
+        "id": 1253088,
+        "package": "semver",
+        "patched_versions": ">=7.8.6",
+        "severity": "moderate",
+        "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+        "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6"
+      },
+      {
+        "affected_versions": [
+          "6.3.1"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-node>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-import-resolver-node>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-node>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>semver",
+          ".>eslint-config-next>eslint-plugin-import>eslint-import-resolver-node>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>eslint-import-resolver-node>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-plugin-import>semver",
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core>@babel/helper-compilation-targets>semver",
+          ".>eslint-config-next>eslint-plugin-react-hooks>@babel/core>semver",
+          ".>eslint-config-next>eslint-plugin-react>resolve>node-exports-info>semver",
+          ".>eslint-config-next>eslint-plugin-react>semver",
+          ".>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>semver",
+          ".>next>styled-jsx>@babel/core>semver",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core>@babel/helper-compilation-targets>semver",
+          ".>vinext>@unpic/react>next>styled-jsx>@babel/core>semver"
+        ],
+        "id": 1253089,
+        "package": "semver",
+        "patched_versions": ">=6.3.2",
+        "severity": "moderate",
+        "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+        "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6"
+      },
+      {
+        "affected_versions": [
+          "8.0.13"
+        ],
+        "dependency_paths": [
+          ".>@cloudflare/vite-plugin>vite",
+          ".>@vitejs/plugin-react>vite",
+          ".>@vitejs/plugin-rsc>vite",
+          ".>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>@vitejs/plugin-react>vite",
+          ".>vinext>@vitejs/plugin-rsc>vite",
+          ".>vinext>@vitejs/plugin-rsc>vitefu>vite",
+          ".>vinext>vite",
+          ".>vite"
+        ],
+        "id": 1253288,
+        "package": "vite",
+        "patched_versions": ">=8.1.7",
+        "severity": "critical",
+        "title": "Vite: Network-exposed development server permits remote code execution",
+        "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7"
+      },
+      {
+        "affected_versions": [
+          "1.50.0"
+        ],
+        "dependency_paths": [
+          ".>recharts>es-toolkit"
+        ],
+        "id": 1254465,
+        "package": "es-toolkit",
+        "patched_versions": ">=1.53.1",
+        "severity": "high",
+        "title": "es-toolkit `compat` `template` compiles attacker-controlled options into executable source (three injection sites)",
+        "url": "https://github.com/advisories/GHSA-mc5p-3gj7-h877"
+      }
+    ],
+    "counts": {
+      "critical": 3,
+      "high": 37,
+      "info": 0,
+      "low": 11,
+      "moderate": 43
+    }
+  },
+  "date": "2026-12-27",
+  "intermediate": {
+    "advisories": [
+      {
+        "affected_versions": [
+          "0.7.3"
+        ],
+        "dependency_paths": [
+          ".>vinext>@vercel/og>satori>fflate"
+        ],
+        "id": 1164783,
+        "package": "fflate",
+        "patched_versions": ">=0.7.5",
+        "severity": "moderate",
+        "title": "fflate unzipSync can enter an infinite loop when parsing malformed ZIP64 archives",
+        "url": "https://github.com/advisories/GHSA-px8p-9vwx-vf98"
+      },
+      {
+        "affected_versions": [
+          "11.0.8"
+        ],
+        "dependency_paths": [
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-import-resolver-typescript>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>eslint-plugin-import>eslint-module-utils>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/type-utils>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/eslint-plugin>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/parser>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/typescript-estree>minimatch",
+          ".>eslint-config-next>typescript-eslint>@typescript-eslint/utils>@typescript-eslint/typescript-estree>minimatch"
+        ],
+        "id": 1251593,
+        "package": "minimatch",
+        "patched_versions": ">=11.0.10",
+        "severity": "low",
+        "title": "minimatch: Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache",
+        "url": "https://github.com/advisories/GHSA-3924-r96c-gp9w"
+      }
+    ],
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 1,
+      "moderate": 1
+    }
+  },
+  "remediated_lock_sha256": "3de234972c8df5e67485852e89a5ed4fdf87040828ade25e796b42a6e7669359",
+  "schema": "hackasandbox.dependency-audit-evidence.v1",
+  "scope": "full resolved pnpm lock graph (development and production dependencies); registry advisories are not proof of exploitability",
+  "tool": "pnpm 11.25.0 audit --json"
+}

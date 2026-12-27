@@ -6,7 +6,7 @@ const key='hackasandbox.sponsor-shortlist.v1';
 export function Launchpad({onNavigate}:{onNavigate:(view:string)=>void}){
  const dialogRef=useRef<HTMLDialogElement>(null);
  const [query,setQuery]=useState(''),[track,setTrack]=useState('All tracks'),[kind,setKind]=useState('All rewards'),[savedOnly,setSavedOnly]=useState(false),[saved,setSaved]=useState<string[]>([]),[storageReady,setStorageReady]=useState(false),[storageError,setStorageError]=useState(''),[plan,setPlan]=useState<string|null>(null);
- useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(value))setSaved(value.filter((id:unknown)=>typeof id==='string'&&challenges.some(c=>c.id===id)))}catch{setStorageError('Browser storage is unavailable. Your shortlist will last for this visit.')}setStorageReady(true)},[]);
+ useEffect(()=>{const timer=setTimeout(()=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(value))setSaved(value.filter((id:unknown)=>typeof id==='string'&&challenges.some(c=>c.id===id)))}catch{setStorageError('Browser storage is unavailable. Your shortlist will last for this visit.')}setStorageReady(true)},0);return()=>clearTimeout(timer)},[]);
  function toggle(id:string){const next=saved.includes(id)?saved.filter(s=>s!==id):[...saved,id];setSaved(next);if(storageReady)try{localStorage.setItem(key,JSON.stringify(next))}catch{setStorageError('Could not save to browser storage. Your shortlist will last for this visit.')}}
  useEffect(()=>{const d=dialogRef.current;if(!d)return;if(plan!==null&&!d.open)d.showModal();if(plan===null&&d.open)d.close()},[plan]);
  const rows=filterSponsors(challenges,{query,track,kind,savedOnly,saved});

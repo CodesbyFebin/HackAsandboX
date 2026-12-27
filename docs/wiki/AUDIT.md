@@ -26,7 +26,7 @@ node_modules/.bin/tsc --noEmit
 node_modules/.bin/eslint sovereign scripts/vendor-manifest.mjs tests/vendor.test.mjs --max-warnings 0
 ```
 
-The expanded suite contains 100 JS/TS tests: 42 Sovereign tests and 58 application/portal/provenance tests. Counts describe this revision, not an invariant for future versions. The original 92-test source release already included 39 Sovereign tests covering SQLite queue persistence, lease fencing, Ed25519 signatures, artifact verification and approval replay prevention. Neither count establishes a cryptographic proof of execution.
+The expanded suite contains 171 JS/TS tests: 99 Sovereign tests and 72 application/portal/provenance tests. Counts describe this revision, not an invariant for future versions. The original 92-test source release already included 39 Sovereign tests covering SQLite queue persistence, lease fencing, Ed25519 signatures, artifact verification and approval replay prevention. Neither count establishes a cryptographic proof of execution.
 
 ## Primary references
 
