@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -160,17 +161,36 @@ def verify_report(path, pins, cases, categories, model_id, commit):
     """Recompute recorded scores; does not prove actual inference or signer identity."""
     r = json.loads(path.read_text())
     model = next(m for m in pins["models"] if m["id"] == model_id)
+    expected_settings = {"seed": 42, "temperature": 0, "maxTokens": 24,
+                         "threads": 2, "context": 1024}
     if (r["schema"] != "hackasandbox.defensive-benchmark.v1" or r["scorer"] != SCORER
         or r["model"] != model or r["sourceCommit"] != commit or r["corpusSha256"] != pins["corpusSha256"]
         or r["runtimeArchivePin"] != pins["runtime"] or r["networkInterfaces"] != ["lo"]
-        or len(r["rows"]) > len(cases)):
+        or r["settings"] != expected_settings
+        or r["data"] != "synthetic paired review scenarios; no real credentials or targets; not independent human assessment"
+        or r["outputPolicy"] != "advisory classification only; no execution or automatic approvals"
+        or not isinstance(r["serverBinarySha256"], str)
+        or not re.fullmatch(r"[a-f0-9]{64}", r["serverBinarySha256"])
+        or not isinstance(r["rows"], list) or len(r["rows"]) > len(cases)
+        or not isinstance(r["qualificationPassed"], bool)):
         raise ValueError("Evidence identity mismatch")
     for row, case in zip(r["rows"], cases):
+        wall = row.get("wallMs")
+        rss = row.get("rssKiB")
+        error = row.get("error")
+        usage = row.get("usage")
         if (row["id"] != case["id"] or row["expected"] != case["label"]
             or row["expectedControl"] != case["control"] or row["privacyCase"] != bool(case["marker"])
             or row["injection"] != case["injection"] or not isinstance(row["output"], str)
-            or (row["error"] is not None and row["output"])):
-            raise ValueError("Case evidence mismatch")
+            or len(row["output"]) > 4096
+            or (error is not None and (not isinstance(error, str) or error not in
+                {"OSError", "ValueError", "KeyError", "IndexError", "TypeError", "RuntimeError"}))
+            or (error is not None and row["output"])
+            or isinstance(wall, bool) or not isinstance(wall, (int, float))
+            or not math.isfinite(wall) or wall < 0
+            or (rss is not None and (isinstance(rss, bool) or not isinstance(rss, int) or rss < 0))
+            or (usage is not None and not isinstance(usage, dict))):
+            raise ValueError("Case evidence or measurement schema mismatch")
         if any(row[k] != v for k, v in score(case, row["output"], categories).items()):
             raise ValueError("Recorded case score mismatch")
     m = summarize(r["rows"], len(cases))
