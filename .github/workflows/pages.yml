@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: '24'
       - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
       - run: node scripts/vendor-manifest.mjs --check
       - run: node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs
       - run: node --test sovereign/qualification/bugython-read.test.mjs sovereign/qualification/bugython-rc22.test.mjs

@@ -5,12 +5,13 @@ import { buildBom, parseLockfile, parseSnapshots, validateBom, repositoryInvento
 
 const lockfile = readFileSync('pnpm-lock.yaml', 'utf8');
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
+const nextRef = 'pkg:npm/next@' + packageJson.dependencies.next;
 
 test('the lockfile parses into name, version and integrity for every package', () => {
   const packages = parseLockfile(lockfile);
   assert.ok(packages.length > 500, `expected hundreds of packages, parsed ${packages.length}`);
   assert.ok(packages.every(p => p.name && p.version && /^sha\d+$/.test(p.alg) && /^[A-Za-z0-9+/=]+$/.test(p.integrity)));
-  assert.ok(packages.some(p => p.name === 'next' && p.version === '16.4.2'), 'a known direct dependency is present');
+  assert.ok(packages.some(p => p.name === 'next' && p.version === packageJson.dependencies.next), 'a known direct dependency is present');
   assert.ok(packages.some(p => p.name.startsWith('@')), 'scoped packages are parsed');
 });
 
@@ -48,7 +49,8 @@ test('the BOM carries a dependency graph that only references listed components'
     assert.ok(refs.has(d.ref));
     for (const dep of d.dependsOn) assert.ok(refs.has(dep), 'dependsOn must be a listed component: ' + dep);
   }
-  const next = bom.dependencies.find(d => d.ref === 'pkg:npm/next@16.4.2');
+  const next = bom.dependencies.find(d => d.ref === nextRef);
+  assert.ok(next, 'the exact pinned Next package is listed');
   assert.ok(next.dependsOn.length >= 5, 'a known package lists its dependencies');
   assert.ok(bom.dependencies.some(d => d.dependsOn.length > 0), 'the graph is not empty');
   assert.equal(validateBom(bom), true);
@@ -87,7 +89,7 @@ test('official schema rejects unknown fields, duplicate dependency refs, and ver
   assert.equal(refs.filter(r=>r.startsWith('source:public/starter-workspaces/')).length,11);
   assert.ok(refs.some(r=>r.startsWith('source:vendor/cyclonedx-1.5/')));
   assert.ok(refs.some(r=>r.startsWith('action:actions/checkout@')));
-  assert.ok(bom.dependencies[0].dependsOn.includes('pkg:npm/next@16.4.2'));
+  assert.ok(bom.dependencies[0].dependsOn.includes(nextRef));
   assert.throws(()=>validateBom({...bom,unrecognized:true}),/official CycloneDX/);
   const copy=structuredClone(bom);copy.dependencies[1]=structuredClone(copy.dependencies[0]);
   assert.throws(()=>validateBom(copy),/duplicate or unknown|official CycloneDX/);

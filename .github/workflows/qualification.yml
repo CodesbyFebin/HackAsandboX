@@ -95,6 +95,8 @@ jobs:
         with:
           node-version: '24'
       - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories before artifact attestation
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
       - name: Build and compare two deterministic static portal archives
         run: |
           set -euxo pipefail
