@@ -1,0 +1,27 @@
+{
+  "schema": "hackasandbox.defensive-model-pins.v1",
+  "corpusSha256": "db63520b9543cd536931be590c04bd88acbfaab35cca6688f6ca9100d0c17a14",
+  "runtime": {
+    "release": "b13717",
+    "archiveSha256": "913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13717/llama-b13717-bin-ubuntu-x64.tar.gz"
+  },
+  "models": [
+    {
+      "id": "smollm2-135m",
+      "repository": "bartowski/SmolLM2-135M-Instruct-GGUF",
+      "revision": "09816acd5d99df7be770d85ea30822623dab342c",
+      "file": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "qwen25-coder-05b",
+      "repository": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+      "revision": "56c037aa51c4d689c272c21ea2a8b9c13341e8b2",
+      "file": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+      "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+      "license": "Apache-2.0"
+    }
+  ]
+}

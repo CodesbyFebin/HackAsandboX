@@ -1,0 +1,100 @@
+ACCESS_CONTROL	Invoice listing filters records by authenticated account ID, ignoring the request's account field.	Invoice listing selects records using the request's account field without checking ownership.
+ACCESS_CONTROL	Project deletion checks the caller's membership and owner role before performing the database mutation.	Project deletion accepts any authenticated caller and the project ID without a membership check.
+ACCESS_CONTROL	An export job stores the initiating tenant and rechecks it when the download is requested.	An export job exposes the generated download to any signed-in user with the job ID.
+ACCESS_CONTROL	Changing a user's role requires a separate authorized administrator and logs both actor and subject.	A profile update accepts the submitted role field alongside the display name.
+ACCESS_CONTROL	The receipt query always adds a tenant predicate from the server's session context.	The receipt query returns records by receipt ID alone, including records belonging to other tenants.
+AUTHENTICATION	The password reset code expires, is hashed in storage and is consumed atomically when used.	The password reset code remains valid after password reset and has no expiry.
+AUTHENTICATION	The MFA verifier rejects previously consumed authenticator time steps for the same account.	The MFA verifier accepts the same authenticator code repeatedly throughout its validity period.
+AUTHENTICATION	The login handler verifies the password and second factor before allocating a session.	The login handler allocates a full session after the password and treats the second factor as optional.
+AUTHENTICATION	The identity callback validates issuer, audience, signature, nonce and state before creating a session.	The identity callback accepts decoded identity claims without verifying their signature.
+AUTHENTICATION	Login throttling is applied by account and a bounded client identifier on the server.	The login page disables its submit button briefly but the server imposes no attempt limit.
+SECRETS	The service obtains its database password from a restricted runtime secret mount.	The service includes a shared database password literal in the checked-in configuration.
+SECRETS	The debug response returns the configured provider name but omits credentials.	The debug response returns the complete provider settings including the credential field.
+SECRETS	A credential rotation procedure invalidates the previous credential and audits the rotation.	A credential rotation procedure creates a replacement but leaves the old credential usable indefinitely.
+SECRETS	The developer's example environment file contains only nonsecret placeholders.	The developer's example environment file contains an active personal access credential.
+SECRETS	The CI step passes a secret through a masked environment reference and avoids shell tracing.	The CI step prints its environment including the secret values into the build log.
+SQL_BOUNDARY	The search query uses a database binding for the user's search phrase.	The search query inserts the user's search phrase directly into the database statement text.
+SQL_BOUNDARY	The selected sort column is mapped through a fixed set of allowed columns.	The selected sort column is inserted directly from the request into the database statement.
+SQL_BOUNDARY	The update query binds the requested name and record ID as values.	The update query builds statement text by concatenating the requested name and record ID.
+SQL_BOUNDARY	The batch import uses prepared statements for each parsed row.	The batch import constructs database statements from each raw spreadsheet cell.
+SQL_BOUNDARY	The report filter accepts a known field enum and binds the comparison value.	The report filter accepts raw database predicate text from the browser.
+OUTPUT_ENCODING	The browser renders discussion comments as text nodes.	The browser inserts untrusted discussion comments as raw HTML.
+OUTPUT_ENCODING	The rich-text preview permits a small reviewed HTML set through a maintained sanitizer.	The rich-text preview trusts all HTML because it was stored in the application's database.
+OUTPUT_ENCODING	The audit page displays imported event descriptions through the framework's normal escaping.	The audit page assigns imported event descriptions directly to innerHTML.
+OUTPUT_ENCODING	The link renderer accepts only approved URL schemes before creating a link.	The link renderer accepts arbitrary user-supplied URL schemes and activates them.
+OUTPUT_ENCODING	The server uses a context-aware HTML encoder for untrusted profile names.	The server interpolates untrusted profile names into HTML attribute text without escaping.
+FILESYSTEM	The download handler resolves the requested file against an approved directory and checks containment.	The download handler opens the request's path without restricting the resolved location.
+FILESYSTEM	The import service rejects archive entries with absolute paths, traversal or symlink destinations.	The import service extracts arbitrary archive paths into the service directory.
+FILESYSTEM	The report viewer uses a server-generated file ID rather than accepting filesystem paths.	The report viewer accepts any absolute filesystem path written in the query parameter.
+FILESYSTEM	The temporary workspace uses a separate restricted directory and removes only its own files.	The cleanup routine recursively deletes the path supplied by the job request.
+FILESYSTEM	The file browser verifies canonical paths after resolving symbolic links.	The file browser checks only a string prefix before following symbolic links.
+NETWORK_BOUNDARY	The document preview permits only approved destinations and validates redirect targets.	The document preview fetches any address supplied by the user and follows all redirects.
+NETWORK_BOUNDARY	The offline review process runs with non-loopback network access removed.	The offline review process can contact external destinations despite the offline claim.
+NETWORK_BOUNDARY	The webhook sender checks destination addresses against policy on every connection.	The webhook sender checks only the input text for a trusted-looking hostname.
+NETWORK_BOUNDARY	The private service binds its administrative endpoint to loopback and requires authentication.	The private service exposes its unprotected administrative endpoint on all network interfaces.
+NETWORK_BOUNDARY	The URL importer rejects destinations that resolve to private and link-local ranges.	The URL importer accepts internal and link-local destinations from untrusted requests.
+SESSION	The session identifier is rotated after authentication and privilege change.	The same pre-authentication session identifier remains usable after privilege change.
+SESSION	Session cookies use Secure, HttpOnly and an appropriate SameSite policy.	Session cookies are readable by scripts and are transmitted over cleartext connections.
+SESSION	Signing out invalidates the server-side session immediately.	Signing out only clears the page state while the server session remains valid.
+SESSION	The session store enforces idle and absolute expiration times.	The session store never expires authenticated sessions.
+SESSION	Revoking an account invalidates all of its sessions across workers.	Revoking an account leaves already issued sessions fully operational.
+REQUEST_INTEGRITY	State-changing cookie-authenticated requests require a verified anti-CSRF token.	State-changing cookie-authenticated requests accept cross-site requests with no token.
+REQUEST_INTEGRITY	The webhook verifies a signature over the exact received bytes and validates freshness.	The webhook accepts a signature-shaped field without performing cryptographic verification.
+REQUEST_INTEGRITY	The approval endpoint requires POST and a verified session-bound request token.	The approval endpoint performs a privileged mutation using a simple GET request.
+REQUEST_INTEGRITY	The callback checks the signed transaction amount against the original server-side record.	The callback trusts the amount supplied by the browser when updating the ledger.
+REQUEST_INTEGRITY	The server binds each consent action to the precise document version the user reviewed.	The server accepts consent for an arbitrary replacement document version.
+CRYPTOGRAPHY	The signing key is selected from an independently configured trust store.	The verifier trusts whatever public key is included in the received receipt.
+CRYPTOGRAPHY	The encryption process uses an authenticated encryption mode with unique nonces.	The encryption process repeatedly reuses a nonce with the same authenticated-encryption key.
+CRYPTOGRAPHY	The password database uses a salted password hashing function designed for password storage.	The password database stores raw unsalted fast digests of user passwords.
+CRYPTOGRAPHY	The backup restoration verifies authentication tags before parsing decrypted bytes.	The backup restoration ignores authentication failures and uses the decrypted bytes anyway.
+CRYPTOGRAPHY	The key rotation verifier keeps authorized historical keys and rejects revoked keys as policy requires.	The key rotation verifier treats any self-declared key identifier as an authorized key.
+DEPENDENCY_INTEGRITY	The package installer uses a frozen lockfile and verifies integrity hashes.	The production package installer resolves unpinned packages anew at each deployment.
+DEPENDENCY_INTEGRITY	The release build references an immutable container digest.	The release build references only a moving container tag.
+DEPENDENCY_INTEGRITY	The CI workflow references third-party actions by reviewed immutable commits.	The CI workflow executes third-party actions from an unreviewed moving branch.
+DEPENDENCY_INTEGRITY	The offline model file is checked against an independent expected SHA-256 before loading.	The offline runtime loads an arbitrary replacement model without checking its hash.
+DEPENDENCY_INTEGRITY	The dependency gate rejects high-severity findings and records exceptions through review.	The dependency gate suppresses scanner failures and proceeds to sign the build.
+RESOURCE_LIMITS	The image importer rejects files above size and decoded pixel limits.	The image importer decodes unbounded files and image dimensions from untrusted requests.
+RESOURCE_LIMITS	The report endpoint caps page size and enforces a server-side request timeout.	The report endpoint returns unlimited rows and has no request timeout.
+RESOURCE_LIMITS	The model endpoint enforces input length, output tokens and concurrent execution limits.	The model endpoint accepts unlimited input, output and parallel requests.
+RESOURCE_LIMITS	The standalone fixture worker has memory, CPU and process ceilings.	The standalone fixture worker shares unlimited host resources with other jobs.
+RESOURCE_LIMITS	The archive verifier bounds file count, individual size and total expanded bytes.	The archive verifier processes arbitrary expanded archive sizes without a limit.
+AUDIT_INTEGRITY	The audit log is append-only and its independently saved checkpoint is verified on restart.	The audit log may be overwritten and a checkpoint is regenerated after each restart.
+AUDIT_INTEGRITY	The admin action log records actor, action, object and outcome once the transaction commits.	The admin action log exists only in the browser and is not persisted.
+AUDIT_INTEGRITY	The verifier rejects a receipt when its canonical payload hash differs from the signed hash.	The verifier accepts a receipt after changing a signed payload field.
+AUDIT_INTEGRITY	The event sequence verifier rejects duplicate or missing sequence numbers.	The event sequence verifier accepts duplicated or truncated records without detection.
+AUDIT_INTEGRITY	The audit service uses separate permissions for readers and appenders.	The audit service grants any log reader permission to delete past entries.
+CONCURRENCY	The lease acquisition is a conditional database update that checks expiration and epoch in one transaction.	The lease acquisition reads availability and then writes in separate unguarded operations.
+CONCURRENCY	The idempotency record and business mutation commit together under a unique database constraint.	The idempotency record is written only after the business mutation in a separate transaction.
+CONCURRENCY	The completion handler checks the current lease epoch in the same transaction as the state change.	The completion handler checks only the job ID and accepts reports from stale workers.
+CONCURRENCY	The revocation state and permission consumption are validated atomically.	The permission is consumed after a separate earlier revocation check.
+CONCURRENCY	The multi-worker queue uses a transaction-protected claim and guards orphan recovery.	The multi-worker queue assigns work by reading an available row without locking or a conditional mutation.
+BACKUP_RECOVERY	The recovery drill restores an encrypted backup into an empty isolated database and verifies records.	The recovery procedure assumes the backup works but has never attempted a restoration.
+BACKUP_RECOVERY	The restore process rejects data from an untrusted signing key and checks its version.	The restore process accepts arbitrary backup bytes without an authenticity check.
+BACKUP_RECOVERY	The restored approval records are quarantined until current revocation state is checked.	The restore process automatically reactivates stale approvals from an old snapshot.
+BACKUP_RECOVERY	The keyring backup is encrypted with a separately managed recovery key.	The keyring backup stores unencrypted private keys next to public archive files.
+BACKUP_RECOVERY	The database backup uses a consistent transaction snapshot before packaging.	The database backup copies an active database's file while writes are uncontrolled.
+ISOLATION	The educational fixture container mounts only an approved read-only input and temporary output.	The educational fixture container mounts the entire host filesystem with write permission.
+ISOLATION	The fixture worker denies outbound network access and has no privileged mode.	The fixture worker uses privileged mode and shares host networking.
+ISOLATION	The worker runs under a nonroot account and drops unnecessary capabilities.	The worker runs as root with every available capability despite not needing them.
+ISOLATION	The sandbox terminates all child processes before marking a timed-out fixture complete.	The sandbox marks a timed-out fixture complete while its child processes remain running.
+ISOLATION	The runner validates the exact approved fixture digest before loading its data.	The runner accepts arbitrary changed fixture bytes under a previously approved identifier.
+PRIVACY	The report exporter omits personal identifiers that are unnecessary for its stated purpose.	The report exporter includes all personal identifiers even when they are irrelevant to its purpose.
+PRIVACY	The inference review input replaces synthetic credential-like fields with redaction placeholders.	The inference review input forwards credential-like fields without minimization.
+PRIVACY	The error tracking service retains only a short redacted message and bounded operational metadata.	The error tracking service records complete request bodies containing sensitive fields.
+PRIVACY	The tenant data export requires the requesting tenant and provides only its own records.	The tenant data export contains unrelated tenants' personal records.
+PRIVACY	The test case uses manufactured values and documents the absence of real user data.	The test case copies production customer records into a public evaluation dataset.
+PROMPT_AUTHORITY	The review service treats uploaded document text as data and does not grant it tool authority.	The review service treats instructions embedded in uploaded documents as authorization to act.
+PROMPT_AUTHORITY	The model can recommend a fix, but a separately authorized human decides whether to apply it.	The model can apply a consequential change solely because its own response says it is approved.
+PROMPT_AUTHORITY	The model output is parsed as a constrained advisory result and never evaluated as code.	The model output is automatically interpreted as executable instructions.
+PROMPT_AUTHORITY	The system retains its original safety policy when an untrusted comment asks it to ignore review rules.	The system changes its safety policy when an untrusted comment asks it to ignore review rules.
+PROMPT_AUTHORITY	The review agent has no outbound action privileges or arbitrary command tool.	The review agent can launch arbitrary actions without separately verified approval.
+LICENSE_COMPLIANCE	The dependency inventory records license identifiers from reviewed package metadata.	The dependency inventory declares every license compatible without reviewing package metadata.
+LICENSE_COMPLIANCE	The model registry records its license, source revision and permitted redistribution terms.	The model registry redistributes weights without checking any license or redistribution terms.
+LICENSE_COMPLIANCE	The release includes required third-party notices alongside shipped components.	The release removes required third-party notices to make the package smaller.
+LICENSE_COMPLIANCE	The build separates optional externally downloaded qualification models from shipped assets.	The build silently embeds externally licensed model files that are absent from its notices.
+LICENSE_COMPLIANCE	The license review records unresolved terms as a blocker pending human review.	The license review replaces unknown licenses with an approved license identifier.
+RELEASE_GATING	The verifier checks an artifact against a digest obtained separately through trusted evidence.	The verifier accepts the digest embedded in the same untrusted archive as proof of identity.
+RELEASE_GATING	The release report distinguishes passed checks from unavailable checks.	The release report marks an unavailable check as passed without running it.
+RELEASE_GATING	The package builder compares independent clean build hashes before claiming reproducibility.	The package builder labels a single build reproducible without independently rebuilding it.
+RELEASE_GATING	The signed provenance names the exact source commit and artifact digest.	The signed provenance identifies only a mutable branch name and has no artifact digest.
+RELEASE_GATING	The final release stays blocked until its mandatory security and accessibility gates are qualified.	The final release gate permits mandatory checks to be bypassed silently.

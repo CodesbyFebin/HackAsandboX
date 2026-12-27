@@ -1,7 +1,9 @@
 name: Sovereign infrastructure qualification
 on:
+  push:
+    branches: [feat/bugython-integration-rc21]
   pull_request:
-    branches: [main]
+    branches: [main, feat/ultimate-5.0-max-rc1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +16,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -48,9 +53,9 @@ jobs:
           echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
       - name: Resolve worker image to immutable digest
         run: |
-          docker pull node:24-bookworm-slim
-          image="$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim)"
-          echo "$image" | grep -E '@sha256:[a-f0-9]{64}$'
+          image=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+          docker pull "$image"
+          docker image inspect "$image" >/dev/null
           echo "SOVEREIGN_IMAGE=$image" >> "$GITHUB_ENV"
       - name: Kernel isolation and actual SIGKILL recovery
         run: node scripts/qualification/rootless.mjs
@@ -59,9 +64,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - run: node --test sovereign/qualification/bugython-preflight.test.mjs
       - run: node scripts/qualification/recovery.mjs recovery-evidence.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -79,10 +88,15 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories before artifact attestation
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
       - name: Build and compare two deterministic static portal archives
         run: |
           set -euxo pipefail
@@ -100,6 +114,19 @@ jobs:
           cp docs/sbom.cdx.json qualification-artifacts/sbom.cdx.json
           (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json > SHA256SUMS)
           git rev-parse HEAD > qualification-artifacts/source-commit.txt
+      - name: Reproduce and independently verify committed source archive
+        run: |
+          set -euo pipefail
+          python3 scripts/test-source-archive.py
+          mkdir -p /tmp/hs-first /tmp/hs-second
+          archive=HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip
+          python3 scripts/package-source.py "/tmp/hs-first/$archive"
+          python3 scripts/package-source.py "/tmp/hs-second/$archive"
+          cmp "/tmp/hs-first/$archive" "/tmp/hs-second/$archive"
+          hash="$(sha256sum "/tmp/hs-first/$archive" | cut -d ' ' -f1)"
+          python3 scripts/verify-source-archive.py "/tmp/hs-first/$archive" --archive-sha256 "$hash" --commit "$(git rev-parse HEAD)"
+          cp "/tmp/hs-first/$archive"* qualification-artifacts/
+          (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json "$archive" > SHA256SUMS)
       - name: Sign build provenance via GitHub OIDC and Sigstore
         uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
@@ -107,7 +134,11 @@ jobs:
       - name: Independently verify attestation against repository identity
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh attestation verify qualification-artifacts/hackasandbox-pages.tar.gz --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+        run: |
+          set -euo pipefail
+          for artifact in hackasandbox-pages.tar.gz HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip; do
+            gh attestation verify "qualification-artifacts/$artifact" --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+          done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: reproducible-pages-with-sbom
@@ -118,6 +149,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -140,4 +174,89 @@ jobs:
         with:
           name: gguf-qualification
           path: gguf-evidence.json
+          if-no-files-found: error
+  defensive-benchmark:
+    # A separate advisory-only quality gate. Never authorizes runtime jobs.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [smollm2-135m, qwen25-coder-05b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Validate frozen corpus and scorer
+        run: |
+          python3 -m unittest discover -s scripts/qualification/defensive -p test_run.py -v
+          python3 scripts/qualification/defensive/run.py --validate-only
+      - name: Fetch exact reviewed model and runtime bytes
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pins=scripts/qualification/defensive/models.json
+          url="$(jq -er '.runtime.url' "$pins")"
+          runtime_sha="$(jq -er '.runtime.archiveSha256' "$pins")"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o llama.tar.gz "$url"
+          printf '%s  llama.tar.gz\n' "$runtime_sha" | sha256sum -c -
+          tar xzf llama.tar.gz
+          model="$(jq -ce --arg id "$MODEL_ID" '.models[] | select(.id == $id)' "$pins")"
+          repo="$(jq -er '.repository' <<<"$model")"
+          revision="$(jq -er '.revision' <<<"$model")"
+          file="$(jq -er '.file' <<<"$model")"
+          model_sha="$(jq -er '.sha256' <<<"$model")"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
+          printf '%s  defensive-model.gguf\n' "$model_sha" | sha256sum -c -
+          test -x ./llama-b13717/llama-server
+      - name: Run 200 defensive cases without external network access
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          # Remove all non-loopback network interfaces before loading any model.
+          # Drop root before the evaluator and llama-server process start.
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
+            python3 scripts/qualification/defensive/run.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
+      - name: Recompute saved scores, including negative and partial reports
+        if: always()
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f defensive-benchmark.json; then
+            python3 scripts/qualification/defensive/run.py --verify-report defensive-benchmark.json --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
+          else
+            echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
+            exit 1
+          fi
+      - name: Attest retained raw benchmark evidence
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: defensive-benchmark.json
+      - name: Verify benchmark report attestation against repository workflow
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: defensive-benchmark-${{ matrix.model }}
+          path: |
+            defensive-benchmark.json
+            defensive-benchmark-status.txt
           if-no-files-found: error

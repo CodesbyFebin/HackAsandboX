@@ -4,10 +4,10 @@ import { promisify } from 'node:util';
 import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash, verify } from 'node:crypto';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { Control } from '../../sovereign/core.mjs';
+import { Control, canonical } from '../../sovereign/core.mjs';
 import { server } from '../../sovereign/server.mjs';
 import { Client, DockerExecutor, runOnce, reapOrphanContainers, OWNER_LABEL } from '../../sovereign/worker.mjs';
 const exec=promisify(execFile);
@@ -45,6 +45,7 @@ test('actual kernel enforcement',()=>{
 `);
 const hanging=await commit("import {test} from 'node:test'; test('hold until lease expiry',()=>new Promise(resolve=>setTimeout(resolve,120000)));\n");
 const directory=join(path,'data'), control=new Control(directory);
+const pinnedPublicKey=control.publicKey;
 const operatorToken=randomBytes(32).toString('hex'), workerToken=randomBytes(32).toString('hex');
 const app=server(control,{operatorToken,workerToken});
 await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
@@ -59,7 +60,21 @@ try{
   assert.equal(await runOnce(client,executor.execute.bind(executor)),true);
   const actual=control.artifacts(normal.id);
   console.log(actual.find(a=>a.name==='test-output.txt')?.content);
-  assert.equal(control.get(normal.id).receipt.manifest.outcome,'succeeded');
+  const receipt=control.get(normal.id).receipt;
+  assert.equal(receipt.manifest.outcome,'succeeded');
+  assert.equal(receipt.manifest.taskId,normal.id);
+  assert.equal(receipt.manifest.commit,isolated);
+  const manifestBytes=Buffer.from(canonical(receipt.manifest));
+  assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),receipt.manifestDigest);
+  assert.equal(receipt.keyId,'ed25519:'+createHash('sha256').update(pinnedPublicKey).digest('hex'));
+  assert.equal(verify(null,manifestBytes,pinnedPublicKey,Buffer.from(receipt.signature,'base64')),true);
+  assert.ok(actual.length>0);
+  assert.deepEqual(actual.map(a=>({name:a.name,bytes:Buffer.byteLength(a.content),
+    sha256:createHash('sha256').update(a.content).digest('hex')})).sort((a,b)=>a.name.localeCompare(b.name)),
+    [...receipt.manifest.artifacts].sort((a,b)=>a.name.localeCompare(b.name)));
+  console.log(JSON.stringify({actualArtifactBytesVerified:true,receiptSignatureVerified:true,
+    fixtureCommit:isolated,manifestDigest:receipt.manifestDigest,
+    assurance:'test-local pinned key; worker-reported outcome, not external attestation'}));
   assert.equal((await ids(normal.id)).length,0);
   crashTask=task(hanging,35);
   const repoFile=join(path,'repositories.json');await writeFile(repoFile,JSON.stringify(repositories));

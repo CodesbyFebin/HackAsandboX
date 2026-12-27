@@ -17,9 +17,11 @@ const schemaRoot = 'vendor/cyclonedx-1.5/';
 // Draft-07 format assertions apply to the standard formats Ajv supports. The two
 // internationalized optional formats are not used by this generated BOM except
 // ASCII VCS URLs, which are validated as URI references.
-const ajv = new Ajv({ strict: false, allErrors: true, formats: {'idn-email':true} });
+const ajv = new Ajv({ strict: false, allErrors: true });
 addFormats(ajv);
 ajv.addFormat('iri-reference',ajv.formats['uri-reference']);
+// The generated inventory permits the conservative ASCII URI/email subset.
+ajv.addFormat('idn-email',ajv.formats.email);
 for (const name of ['spdx.schema.json','jsf-0.82.schema.json']) ajv.addSchema(json(schemaRoot + name));
 const official = ajv.compile(json(schemaRoot + 'bom-1.5.schema.json'));
 const lock = raw => {
@@ -107,7 +109,10 @@ export function repositoryInventory() {
     if (!node || typeof node !== 'object') return;
     if(typeof node.image==='string'){
       const image=node.image;
-      images.set(image,{type:'container',name:image,'bom-ref':'ci-image:'+image,scope:'optional',properties:[prop('scope','CI service declaration only; OS packages and resolved image digest not inventoried')]});
+      const pinned=/^(.+)@sha256:([a-f0-9]{64})$/.exec(image);
+      images.set(image,pinned?{type:'container',name:pinned[1],version:pinned[2],'bom-ref':'ci-image:'+image,scope:'optional',
+        hashes:[{alg:'SHA-256',content:pinned[2]}],properties:[prop('scope','CI service only; OCI image index, OS package inventory not established')]}:
+        {type:'container',name:image,'bom-ref':'ci-image:'+image,scope:'optional',properties:[prop('scope','CI service tag only; digest and OS inventory not established')]});
     }
     if (typeof node.uses === 'string') {
       const match = /^([\w.-]+\/[\w./-]+)@([a-f0-9]{40})$/.exec(node.uses);
@@ -119,6 +124,40 @@ export function repositoryInventory() {
   }
   for (const path of readdirSync(join(root,'.github/workflows')).sort()) {
     if (/\.ya?ml$/.test(path)) visit(parse(file('.github/workflows/'+path).toString()));
+  }
+  // Qualification artifacts are not installed production dependencies.
+  const workflow = file('.github/workflows/qualification.yml').toString();
+  const worker = /image=(node:24-bookworm-slim)@sha256:([a-f0-9]{64})/.exec(workflow);
+  if (!worker) throw Error('Qualification worker image must be digest-pinned');
+  components.push({type:'container',name:worker[1],version:worker[2],'bom-ref':'qualification-worker:'+worker[2],scope:'excluded',
+    hashes:[{alg:'SHA-256',content:worker[2]}],properties:[prop('scope','standalone qualification only; OCI image index, not OS package inventory')]});
+  for (const [type,name,pattern,hashPattern] of [
+    ['application','llama.cpp',/https:\/\/github.com\/ggml-org\/llama.cpp\/releases\/download\/([^/]+)\/[^\s"]+/,/echo "([a-f0-9]{64})  llama\.tar\.gz"/],
+    ['machine-learning-model','SmolLM2-135M-Instruct-GGUF',/https:\/\/huggingface.co\/bartowski\/SmolLM2-135M-Instruct-GGUF\/resolve\/([^/]+)\/[^\s"]+/,/echo "([a-f0-9]{64})  model\.gguf"/]
+  ]) {
+    const artifact=pattern.exec(workflow), digest=hashPattern.exec(workflow);
+    if(!artifact||!digest) throw Error('Missing qualification artifact pin: '+name);
+    components.push({type,name,version:artifact[1],'bom-ref':'qualification-artifact:'+name,scope:'excluded',
+      hashes:[{alg:'SHA-256',content:digest[1]}],externalReferences:[{type:'distribution',url:artifact[0]}],
+      properties:[prop('scope','external qualification only, not shipped or an enabled runtime')]});
+  }
+  // External offline defensive qualification weights are not in the runtime bundle.
+  const modelPins = json('scripts/qualification/defensive/models.json');
+  const smol = modelPins.models.find(m => m.id === 'smollm2-135m');
+  const existing = components.find(c => c.name === 'SmolLM2-135M-Instruct-GGUF');
+  if (!smol || !existing || smol.sha256 !== existing.hashes[0].content || smol.revision !== existing.version)
+    throw Error('Defensive model pins differ from the existing qualification pin');
+  if (modelPins.models.length < 2 || new Set(modelPins.models.map(m => m.id)).size !== modelPins.models.length)
+    throw Error('Missing distinct defensive qualification model pins');
+  for (const m of modelPins.models.filter(m => m.id !== 'smollm2-135m')) {
+    if (!/^[a-f0-9]{40}$/.test(m.revision) || !/^[a-f0-9]{64}$/.test(m.sha256) ||
+        m.license !== 'Apache-2.0' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(m.repository) ||
+        !/^[A-Za-z0-9_.-]+\.gguf$/.test(m.file)) throw Error('Invalid defensive model pin');
+    components.push({type:'machine-learning-model',name:m.repository.split('/')[1],version:m.revision,
+      'bom-ref':'qualification-artifact:'+m.id,scope:'excluded',
+      hashes:[{alg:'SHA-256',content:m.sha256}],licenses:[{license:{id:m.license}}],
+      externalReferences:[{type:'distribution',url:'https://huggingface.co/'+m.repository+'/resolve/'+m.revision+'/'+m.file}],
+      properties:[prop('scope','external defensive qualification only; not shipped, not execution authority')]});
   }
   components.push(...actions.values(),...images.values());
   return components;

@@ -20,8 +20,11 @@ jobs:
         with:
           node-version: '24'
       - run: npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts
+      - name: Reject high or critical dependency advisories
+        run: npx --yes pnpm@11.25.0 audit --audit-level=high
       - run: node scripts/vendor-manifest.mjs --check
       - run: node --experimental-strip-types --test tests/*.test.mjs sovereign/tests/*.test.mjs
+      - run: node --test sovereign/qualification/bugython-read.test.mjs sovereign/qualification/bugython-rc22.test.mjs
       - run: node scripts/test-evidence.mjs --check
       - run: node scripts/sbom.mjs --check
       - run: node scripts/bench.mjs --tasks 100
@@ -32,6 +35,7 @@ jobs:
       - run: node scripts/build-pages.mjs
       - run: node scripts/check-pages.mjs
       - run: python3 -m unittest discover -s hacksandbox/tests -p 'test_*.py'
+      - run: python3 scripts/test-source-archive.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

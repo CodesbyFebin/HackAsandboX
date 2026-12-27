@@ -7,6 +7,8 @@ import addFormats from 'ajv-formats';
 const load = name => JSON.parse(readFileSync(`docs/schema/${name}`, 'utf8'));
 const ajv = new Ajv({ allErrors: true, strict: false });
 addFormats(ajv);
+ajv.addFormat('iri-reference', ajv.formats['uri-reference']);
+ajv.addFormat('idn-email', ajv.formats.email);
 for (const file of ['spdx.schema.json', 'jsf-0.82.schema.json', 'bom-1.5.schema.json']) ajv.addSchema(load(file));
 const validate = ajv.getSchema('http://cyclonedx.org/schema/bom-1.5.schema.json');
 
@@ -30,5 +32,9 @@ test('the official schema rejects a malformed SBOM', () => {
   assert.equal(validate(stringPurl), true, 'the official schema only requires a string purl');
   const badHash = clone(); badHash.components.find(c=>c.hashes?.length).hashes[0].content = 'xyz';
   assert.equal(validate(badHash), false, 'hash content must be hex');
+  const badUrl = clone(); badUrl.components.find(c => c.externalReferences?.length).externalReferences[0].url = 'invalid URI with spaces';
+  assert.equal(validate(badUrl), false, 'IRI-reference format is enforced, not ignored');
+  const badEmail = clone(); badEmail.metadata.authors = [{name:'Test',email:'invalid email'}];
+  assert.equal(validate(badEmail), false, 'email format is enforced, not ignored');
   // bom-ref values are plain strings in the official schema; reference consistency is checked by validateBom.
 });
