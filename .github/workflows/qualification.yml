@@ -180,6 +180,10 @@ jobs:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
@@ -238,6 +242,16 @@ jobs:
             echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
             exit 1
           fi
+      - name: Attest retained raw benchmark evidence
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: defensive-benchmark.json
+      - name: Verify benchmark report attestation against repository workflow
+        if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
