@@ -107,7 +107,10 @@ export function repositoryInventory() {
     if (!node || typeof node !== 'object') return;
     if(typeof node.image==='string'){
       const image=node.image;
-      images.set(image,{type:'container',name:image,'bom-ref':'ci-image:'+image,scope:'optional',properties:[prop('scope','CI service declaration only; OS packages and resolved image digest not inventoried')]});
+      const pinned=/^(.+)@sha256:([a-f0-9]{64})$/.exec(image);
+      images.set(image,pinned?{type:'container',name:pinned[1],version:pinned[2],'bom-ref':'ci-image:'+image,scope:'optional',
+        hashes:[{alg:'SHA-256',content:pinned[2]}],properties:[prop('scope','CI service only; OCI image index, OS package inventory not established')]}:
+        {type:'container',name:image,'bom-ref':'ci-image:'+image,scope:'optional',properties:[prop('scope','CI service tag only; digest and OS inventory not established')]});
     }
     if (typeof node.uses === 'string') {
       const match = /^([\w.-]+\/[\w./-]+)@([a-f0-9]{40})$/.exec(node.uses);
@@ -119,6 +122,22 @@ export function repositoryInventory() {
   }
   for (const path of readdirSync(join(root,'.github/workflows')).sort()) {
     if (/\.ya?ml$/.test(path)) visit(parse(file('.github/workflows/'+path).toString()));
+  }
+  // Qualification artifacts are not installed production dependencies.
+  const workflow = file('.github/workflows/qualification.yml').toString();
+  const worker = /image=(node:24-bookworm-slim)@sha256:([a-f0-9]{64})/.exec(workflow);
+  if (!worker) throw Error('Qualification worker image must be digest-pinned');
+  components.push({type:'container',name:worker[1],version:worker[2],'bom-ref':'qualification-worker:'+worker[2],scope:'excluded',
+    hashes:[{alg:'SHA-256',content:worker[2]}],properties:[prop('scope','standalone qualification only; OCI image index, not OS package inventory')]});
+  for (const [type,name,pattern,hashPattern] of [
+    ['application','llama.cpp',/https:\/\/github.com\/ggml-org\/llama.cpp\/releases\/download\/([^/]+)\/[^\s"]+/,/echo "([a-f0-9]{64})  llama\.tar\.gz"/],
+    ['machine-learning-model','SmolLM2-135M-Instruct-GGUF',/https:\/\/huggingface.co\/bartowski\/SmolLM2-135M-Instruct-GGUF\/resolve\/([^/]+)\/[^\s"]+/,/echo "([a-f0-9]{64})  model\.gguf"/]
+  ]) {
+    const artifact=pattern.exec(workflow), digest=hashPattern.exec(workflow);
+    if(!artifact||!digest) throw Error('Missing qualification artifact pin: '+name);
+    components.push({type,name,version:artifact[1],'bom-ref':'qualification-artifact:'+name,scope:'excluded',
+      hashes:[{alg:'SHA-256',content:digest[1]}],externalReferences:[{type:'distribution',url:artifact[0]}],
+      properties:[prop('scope','external qualification only, not shipped or an enabled runtime')]});
   }
   components.push(...actions.values(),...images.values());
   return components;

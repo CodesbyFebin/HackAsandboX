@@ -53,9 +53,9 @@ jobs:
           echo "DOCKER_HOST=$DOCKER_HOST" >> "$GITHUB_ENV"
       - name: Resolve worker image to immutable digest
         run: |
-          docker pull node:24-bookworm-slim
-          image="$(docker image inspect --format '{{index .RepoDigests 0}}' node:24-bookworm-slim)"
-          echo "$image" | grep -E '@sha256:[a-f0-9]{64}$'
+          image=node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+          docker pull "$image"
+          docker image inspect "$image" >/dev/null
           echo "SOVEREIGN_IMAGE=$image" >> "$GITHUB_ENV"
       - name: Kernel isolation and actual SIGKILL recovery
         run: node scripts/qualification/rootless.mjs

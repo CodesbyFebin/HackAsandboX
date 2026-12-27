@@ -1,0 +1,77 @@
+name: Offline runtime candidate
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      ARCHIVE: HackaSandbox-Ultimate-5.0-MAX-RC30.2-RUNTIME-CANDIDATE-linux-x86_64.zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - name: Independently reproduce candidate builds
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          mkdir -p "$RUNNER_TEMP/candidate-out"
+          npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
+          for i in 1 2; do
+            git worktree add --detach "$RUNNER_TEMP/tree-$i" "$SOURCE_SHA"
+            (
+              cd "$RUNNER_TEMP/tree-$i"
+              python3 scripts/test_runtime_bundle.py
+              python3 scripts/test_runtime_dependencies.py
+              npx --yes pnpm@11.25.0 install --offline --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
+              node scripts/sbom.mjs --check
+              SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" node scripts/build-pages.mjs
+              mkdir -p "$RUNNER_TEMP/payload-$i"
+              python3 scripts/runtime_dependencies.py pack node_modules "$RUNNER_TEMP/payload-$i/node_modules.tar.gz"
+              python3 scripts/runtime_bundle.py build hackasandbox "$RUNNER_TEMP/candidate-out/$i-$ARCHIVE" "$RUNNER_TEMP/payload-$i/node_modules.tar.gz"
+            )
+            git worktree remove --force "$RUNNER_TEMP/tree-$i"
+            rm -rf "$RUNNER_TEMP/payload-$i"
+          done
+          cmp "$RUNNER_TEMP/candidate-out/1-$ARCHIVE" "$RUNNER_TEMP/candidate-out/2-$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/verified"
+          cp "$RUNNER_TEMP/candidate-out/1-$ARCHIVE" "$RUNNER_TEMP/verified/$ARCHIVE"
+          cd "$RUNNER_TEMP/verified"
+          sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+      - name: Verify fresh extraction and offline startup
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/verified/$ARCHIVE"
+          hash="$(sha256sum "$candidate" | cut -d' ' -f1)"
+          python3 scripts/runtime_bundle.py verify "$candidate" --sha256 "$hash" --commit "$SOURCE_SHA" --extract "$RUNNER_TEMP/extracted" | tee "$RUNNER_TEMP/verified/verification.json"
+          cd "$RUNNER_TEMP/extracted"
+          bash scripts/start-runtime.sh --port 8789 > "$RUNNER_TEMP/startup.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..180}; do if curl -fsS http://127.0.0.1:8789/ >/dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:8789/ >/dev/null
+      - uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661
+        with:
+          subject-path: ${{ runner.temp }}/verified/*.zip
+      - name: Verify repository-bound build attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify "$RUNNER_TEMP/verified/$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/runtime-candidate.yml"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: hackasandbox-runtime-candidate-linux-x86_64
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
