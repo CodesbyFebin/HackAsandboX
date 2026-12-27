@@ -29,14 +29,14 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p "$RUNNER_TEMP/candidate-out"
-          npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
+          export SITES_PNPM_SHARED_STORE="$RUNNER_TEMP/runtime-store"
           for i in 1 2; do
             git worktree add --detach "$RUNNER_TEMP/tree-$i" "$SOURCE_SHA"
             (
               cd "$RUNNER_TEMP/tree-$i"
               python3 scripts/test_runtime_bundle.py
               python3 scripts/test_runtime_dependencies.py
-              npx --yes pnpm@11.25.0 install --offline --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
+              npx --yes pnpm@11.25.0 install --frozen-lockfile --ignore-scripts --store-dir "$RUNNER_TEMP/runtime-store"
               node scripts/sbom.mjs --check
               SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" node scripts/build-pages.mjs
               mkdir -p "$RUNNER_TEMP/payload-$i"
