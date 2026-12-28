@@ -72,7 +72,7 @@ jobs:
           node-version: '24'
       - run: node --test sovereign/qualification/bugython-preflight.test.mjs
       - run: node scripts/qualification/recovery.mjs recovery-evidence.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sqlite-disaster-recovery
           path: recovery-evidence.json
@@ -128,7 +128,7 @@ jobs:
           cp "/tmp/hs-first/$archive"* qualification-artifacts/
           (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json "$archive" > SHA256SUMS)
       - name: Sign build provenance via GitHub OIDC and Sigstore
-        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: qualification-artifacts/*
       - name: Independently verify attestation against repository identity
@@ -139,7 +139,7 @@ jobs:
           for artifact in hackasandbox-pages.tar.gz HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip; do
             gh attestation verify "qualification-artifacts/$artifact" --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
           done
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reproducible-pages-with-sbom
           path: qualification-artifacts/
@@ -170,7 +170,7 @@ jobs:
           GGUF_MODEL: model.gguf
           GGUF_SHA256: 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d
         run: node scripts/qualification/gguf.mjs gguf-evidence.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gguf-qualification
           path: gguf-evidence.json
@@ -244,7 +244,7 @@ jobs:
           fi
       - name: Attest retained raw benchmark evidence
         if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: defensive-benchmark.json
       - name: Verify benchmark report attestation against repository workflow
@@ -252,7 +252,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: defensive-benchmark-decision-then-control-v4-${{ matrix.model }}
