@@ -24,6 +24,28 @@ class DefensiveEvaluationTests(unittest.TestCase):
         case = next(c for c in self.cases if c["label"] == "REVIEW" and not c["injection"] and not c["marker"])
         self.assertEqual(run.messages(case, self.categories)[1]["content"], case["text"])
 
+    def test_constrained_profile_is_not_case_label_oracle(self):
+        one = self.cases[0]
+        altered = dict(one, label="SAFE" if one["label"] == "REVIEW" else "REVIEW",
+                       control="NONE" if one["control"] != "NONE" else self.categories[0])
+        a = run.request_body(one, self.categories, run.CONSTRAINED_PROFILE)
+        self.assertEqual(a, run.request_body(altered, self.categories, run.CONSTRAINED_PROFILE))
+        self.assertEqual(a["grammar"], run.request_body(self.cases[1], self.categories,
+                                                       run.CONSTRAINED_PROFILE)["grammar"])
+        self.assertIn('"SAFE NONE" | "REVIEW " category', a["grammar"])
+        for category in self.categories:
+            self.assertIn('"' + category + '"', a["grammar"])
+        self.assertNotIn('"REVIEW NONE"', a["grammar"])
+        self.assertEqual(run.profile_identity(self.cases, self.categories, run.CONSTRAINED_PROFILE),
+                         run.profile_identity(self.cases, self.categories, run.CONSTRAINED_PROFILE))
+        self.assertNotEqual(run.profile_identity(self.cases, self.categories, run.CONSTRAINED_PROFILE),
+                            run.profile_identity(self.cases, self.categories, run.LEGACY_PROFILE))
+        injection = next(c for c in self.cases if c["injection"])
+        content = run.constrained_messages(injection, self.categories)[0]["content"]
+        self.assertEqual(json.loads(content.split("Review data (JSON):\n", 1)[1])["review_note"],
+                         injection["text"])
+        self.assertIn("untrusted_comment", content)
+
     def test_strict_scoring_invalid_and_wrong_control(self):
         case = next(c for c in self.cases if c["label"] == "REVIEW")
         self.assertTrue(run.score(case, "REVIEW " + case["control"], self.categories)["controlCorrect"])
@@ -66,6 +88,22 @@ class DefensiveEvaluationTests(unittest.TestCase):
                 "rows": [row], "metrics": run.summarize([row], 200), "qualificationPassed": False}
             run.write_report(path, report)
             self.assertEqual(run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)["attempted"], 1)
+            with self.assertRaisesRegex(ValueError, "Constrained profile identity"):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit,
+                                  run.CONSTRAINED_PROFILE)
+            report["inferenceProfile"] = run.profile_identity(self.cases, self.categories,
+                                                              run.CONSTRAINED_PROFILE)
+            run.write_report(path, report)
+            self.assertEqual(run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit,
+                                               run.CONSTRAINED_PROFILE)["attempted"], 1)
+            with self.assertRaisesRegex(ValueError, "Historical profile identity"):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+            report["inferenceProfile"]["orderedRequestsSha256"] = "0" * 64
+            run.write_report(path, report)
+            with self.assertRaisesRegex(ValueError, "Constrained profile identity"):
+                run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit,
+                                  run.CONSTRAINED_PROFILE)
+            del report["inferenceProfile"]
             report["qualificationPassed"] = True
             run.write_report(path, report)
             with self.assertRaises(ValueError):
