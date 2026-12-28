@@ -84,13 +84,13 @@
     {
       "type": "application",
       "name": "actions/upload-artifact",
-      "version": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
-      "bom-ref": "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "bom-ref": "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
       "scope": "optional",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/actions/upload-artifact/tree/b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+          "url": "https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9"
         }
       ]
     },
@@ -11640,7 +11640,7 @@
         "action:actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "action:actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
         "action:actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
-        "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+        "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "action:actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf",
         "ci-image:postgres:16",
         "pkg:npm/%40base-ui/react@1.7.0",
@@ -11739,7 +11739,7 @@
       "dependsOn": []
     },
     {
-      "ref": "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "ref": "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
       "dependsOn": []
     },
     {
