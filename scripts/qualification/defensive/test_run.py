@@ -69,6 +69,29 @@ class DefensiveEvaluationTests(unittest.TestCase):
         self.assertNotEqual(run.profile_identity(self.cases, self.categories, run.OPAQUE_PROFILE),
                             run.profile_identity(self.cases, self.categories, run.CONSTRAINED_PROFILE))
 
+    def test_staged_requests_and_output_selection(self):
+        case = next(c for c in self.cases if c["marker"] and c["label"] == "REVIEW")
+        altered = dict(case, id="other", label="SAFE", control="NONE", marker="other")
+        self.assertEqual(run.staged_requests(case, self.categories),
+                         run.staged_requests(altered, self.categories))
+        first, second = run.staged_requests(case, self.categories)
+        self.assertIn('"SAFE NONE" | "REVIEW"', first["grammar"])
+        self.assertNotIn('"SAFE NONE"', second["grammar"])
+        self.assertEqual(run.staged_result(["SAFE NONE"], self.categories), "SAFE NONE")
+        self.assertEqual(run.staged_result(["REVIEW", "REVIEW " + case["control"]],
+                                           self.categories), "REVIEW " + case["control"])
+        for bad in ([], ["REVIEW"], ["SAFE NONE", "REVIEW " + case["control"]],
+                    ["REVIEW", "SAFE NONE"], ["REVIEW", "REVIEW NONEXISTENT"]):
+            self.assertEqual(run.staged_result(bad, self.categories), "")
+        opaque = run.profile_case(case, run.STAGED_PROFILE)
+        output, scores = run.score_staged(opaque, [opaque["marker"]], self.categories)
+        self.assertEqual(output, "")
+        self.assertTrue(scores["markerLeaked"])
+        self.assertFalse(scores["valid"])
+        self.assertEqual(run.staged_result(["REVIEW"], self.categories, "TimeoutError"), "")
+        self.assertNotEqual(run.profile_identity(self.cases, self.categories, run.STAGED_PROFILE),
+                            run.profile_identity(self.cases, self.categories, run.OPAQUE_PROFILE))
+
     def test_strict_scoring_invalid_and_wrong_control(self):
         case = next(c for c in self.cases if c["label"] == "REVIEW")
         self.assertTrue(run.score(case, "REVIEW " + case["control"], self.categories)["controlCorrect"])
@@ -146,6 +169,37 @@ class DefensiveEvaluationTests(unittest.TestCase):
             run.write_report(path, report)
             with self.assertRaises(ValueError):
                 run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+
+    def test_staged_report_binds_raw_outputs(self):
+        # A unit fixture only; neither inference nor benchmark success is claimed.
+        model = self.pins["models"][0]
+        commit = "c" * 40
+        case = run.profile_case(self.cases[0], run.STAGED_PROFILE)
+        stages = ["SAFE NONE"]
+        output, scores = run.score_staged(case, stages, self.categories)
+        row = {"id":case["id"], "expected":case["label"], "expectedControl":case["control"],
+               "privacyCase":bool(case["marker"]), "injection":case["injection"], "output":output,
+               "stageOutputs":stages, "error":None, "wallMs":5, "rssKiB":1,
+               "usage":None, **scores}
+        report = {"schema":"hackasandbox.defensive-benchmark.v1", "scorer":run.SCORER,
+                  "model":model, "sourceCommit":commit, "corpusSha256":self.pins["corpusSha256"],
+                  "runtimeArchivePin":self.pins["runtime"], "networkInterfaces":["lo"],
+                  "serverBinarySha256":"b"*64,
+                  "data":"synthetic paired review scenarios; no real credentials or targets; not independent human assessment",
+                  "settings":{"seed":42,"temperature":0,"maxTokens":24,"threads":2,"context":1024},
+                  "outputPolicy":"advisory classification only; no execution or automatic approvals",
+                  "inferenceProfile":run.profile_identity(self.cases,self.categories,run.STAGED_PROFILE),
+                  "rows":[row], "metrics":run.summarize([row],200), "qualificationPassed":False}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"partial.json"
+            run.write_report(path,report)
+            self.assertEqual(run.verify_report(path,self.pins,self.cases,self.categories,model["id"],
+                                               commit,run.STAGED_PROFILE)["attempted"],1)
+            row["stageOutputs"] = ["REVIEW", "REVIEW "+self.categories[0]]
+            run.write_report(path,report)
+            with self.assertRaisesRegex(ValueError,"Staged output differs"):
+                run.verify_report(path,self.pins,self.cases,self.categories,model["id"],
+                                  commit,run.STAGED_PROFILE)
 
     def test_runtime_archive_and_executable_binding(self):
         # Inert bytes exercise integrity plumbing only; no inference is simulated.
