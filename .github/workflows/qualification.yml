@@ -179,7 +179,7 @@ jobs:
     # A separate advisory-only quality gate. Never authorizes runtime jobs.
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: read
       id-token: write
@@ -187,7 +187,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [smollm2-135m, qwen25-coder-05b]
+        model: [qwen25-coder-7b, mistral-7b-v03]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -214,7 +214,7 @@ jobs:
           revision="$(jq -er '.revision' <<<"$model")"
           file="$(jq -er '.file' <<<"$model")"
           model_sha="$(jq -er '.sha256' <<<"$model")"
-          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 1200 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
           printf '%s  defensive-model.gguf\n' "$model_sha" | sha256sum -c -
           test -x ./llama-b13717/llama-server
       - name: Run 200 defensive cases without external network access

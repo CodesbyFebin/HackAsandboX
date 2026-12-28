@@ -104,8 +104,13 @@ class DefensiveEvaluationTests(unittest.TestCase):
                 run.runtime_binary_sha(archive, dict(pin, archiveSha256="0"*64))
 
     def test_model_identity_and_license_pins(self):
-        self.assertEqual(len(self.pins["models"]), 2)
-        self.assertNotEqual(*[m["sha256"] for m in self.pins["models"]])
+        self.assertEqual(len(self.pins["models"]), 4)
+        self.assertEqual(len({m["sha256"] for m in self.pins["models"]}), 4)
+        self.assertEqual(len({m["id"] for m in self.pins["models"]}), 4)
+        profiles = self.pins["evaluationProfiles"]
+        self.assertEqual(profiles["historicalBaseline"], ["smollm2-135m", "qwen25-coder-05b"])
+        self.assertEqual(profiles["candidate"], ["qwen25-coder-7b", "mistral-7b-v03"])
+        self.assertEqual(set(profiles["historicalBaseline"] + profiles["candidate"]), {m["id"] for m in self.pins["models"]})
         self.assertTrue(all(m["license"] == "Apache-2.0" for m in self.pins["models"]))
 
 if __name__ == "__main__":
