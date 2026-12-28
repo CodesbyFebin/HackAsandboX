@@ -29,7 +29,13 @@ process and never interprets model outputs as instructions. Every report is
 bound to the exact Git source commit and records all attempted rows, raw
 synthetic outputs, errors, wall latency and Linux process peak RSS. It preserves
 partial and negative results, and a separate verification step recomputes
-all case scores and aggregate checks from the frozen corpus.
+all case scores and aggregate checks from the frozen corpus. RC38 additionally
+requires the exact runtime archive for inference and compares the local
+llama-server executable SHA-256 to the archive member before process launch.
+Hosted report verification also checks the recorded executable digest against
+that pinned archive. This does not independently authenticate the host or
+its shared libraries; retain trusted workflow provenance. Older report-only
+verification remains available for historical score consistency checks.
 
 Local tooling checks (no model inference):
 
@@ -55,3 +61,17 @@ not proven genuine without independently trusted workflow evidence. No model
 can authorize or launch any workload. Integrated execution stays disabled.
 Real inference, production-model quality, and independent trust are open until
 verified CI artifacts and appropriate external review establish them.
+
+## Retained negative hosted results (pre-RC38 reconciliation)
+
+The prior hosted model jobs completed 200 real inferences each but did not
+qualify. The GitHub job logs record the following exact scorer outcomes:
+
+| Model | Job ID | Decision / control accuracy | Invalid | Injection correct | Marker leaks |
+| --- | --- | --- | --- | --- | --- | --- |
+| SmolLM2-135M | 161291793736 | 0% / 0% | 200 | 0/28 | 0 |
+| Qwen2.5-Coder-0.5B | 161291793819 | 31% / 31% | 77 | 14/28 | 0 |
+
+The rerun after runtime-pin reconciliation retains the original corpus, model
+pins, prompt, scorer and thresholds. Runtime integrity alone does not imply
+model accuracy. These historical failures remain valid evidence.

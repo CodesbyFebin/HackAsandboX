@@ -32,13 +32,13 @@
     {
       "type": "application",
       "name": "actions/attest-build-provenance",
-      "version": "43d14bc2b83dec42d39ecae14e916627a18bb661",
-      "bom-ref": "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+      "version": "977bb373ede98d70efdf65b84cb5f73e068dcc2a",
+      "bom-ref": "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
       "scope": "optional",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/actions/attest-build-provenance/tree/43d14bc2b83dec42d39ecae14e916627a18bb661"
+          "url": "https://github.com/actions/attest-build-provenance/tree/977bb373ede98d70efdf65b84cb5f73e068dcc2a"
         }
       ]
     },
@@ -84,13 +84,13 @@
     {
       "type": "application",
       "name": "actions/upload-artifact",
-      "version": "b7c566a772e6b6bfb58ed0dc250532a479d7789f",
-      "bom-ref": "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "version": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "bom-ref": "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
       "scope": "optional",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/actions/upload-artifact/tree/b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+          "url": "https://github.com/actions/upload-artifact/tree/cf430e030ddbb5b0abf93d22962f4752f3646cd9"
         }
       ]
     },
@@ -408,26 +408,26 @@
     {
       "type": "library",
       "name": "@base-ui/react",
-      "version": "1.7.0",
-      "bom-ref": "pkg:npm/%40base-ui/react@1.7.0",
-      "purl": "pkg:npm/%40base-ui/react@1.7.0",
+      "version": "1.10.0",
+      "bom-ref": "pkg:npm/%40base-ui/react@1.10.0",
+      "purl": "pkg:npm/%40base-ui/react@1.10.0",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8fef108d7e380b7da3ad70ffab21001a916bef4151a462f6098eb599077d9c13d637bdfb08ad31c43d5c789d39e6b5b846d76f1434f57bba2dcdd95fc6fb18ba"
+          "content": "d90f5df2825cf242e8b1710da50ac492710a5aadb50919ff3b0f483d1d497825abc9902c7b79a77f32e7288847e2a6de3d27a77c53fcad4b921bc9610a49c106"
         }
       ]
     },
     {
       "type": "library",
       "name": "@base-ui/utils",
-      "version": "0.3.2",
-      "bom-ref": "pkg:npm/%40base-ui/utils@0.3.2",
-      "purl": "pkg:npm/%40base-ui/utils@0.3.2",
+      "version": "0.6.0",
+      "bom-ref": "pkg:npm/%40base-ui/utils@0.6.0",
+      "purl": "pkg:npm/%40base-ui/utils@0.6.0",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a16cb56aafc8d869988e99783e11008737e517c54f18a8197aad310164db7c3e4a056cb170dd193f6f961d2526ff967a9553010cb45e2dca17c1262845cff335"
+          "content": "ccb9a9b2fdeca3f50583d03008558a50729017096d928b5aa332257ce6204aa9722304f268cc078a3a5c2d989c5dcbb18b3e61c5e7885410382068e8450fef85"
         }
       ]
     },
@@ -9351,6 +9351,19 @@
     },
     {
       "type": "library",
+      "name": "reselect",
+      "version": "5.4.0",
+      "bom-ref": "pkg:npm/reselect@5.4.0",
+      "purl": "pkg:npm/reselect@5.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "72d3109249d790910d241b21b7214f43ae3dfe271f5b603074f239c8a3d46915de0a08e6d1af9349f56ff8a0a29f906bbcca7a8f9f150a77d4e200d788511011"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "resolve-from",
       "version": "4.0.0",
       "bom-ref": "pkg:npm/resolve-from@4.0.0",
@@ -10495,6 +10508,19 @@
     },
     {
       "type": "library",
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "bom-ref": "pkg:npm/use-sync-external-store@1.7.0",
+      "purl": "pkg:npm/use-sync-external-store@1.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e8bf847a280731085d6883cd20550ac1f5894b058543c8096c9d832ceb39b0321e813c11f5f471be7337b9c8872a3219845cfe280bf67a6856311bc398c718f0"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "vaul",
       "version": "1.1.2",
       "bom-ref": "pkg:npm/vaul@1.1.2",
@@ -10935,6 +10961,38 @@
     },
     {
       "type": "machine-learning-model",
+      "name": "Mistral-7B-Instruct-v0.3-GGUF",
+      "version": "61fd4167fff3ab01ee1cfe0da183fa27a944db48",
+      "bom-ref": "qualification-artifact:mistral-7b-v03",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://huggingface.co/bartowski/Mistral-7B-Instruct-v0.3-GGUF/resolve/61fd4167fff3ab01ee1cfe0da183fa27a944db48/Mistral-7B-Instruct-v0.3-Q4_K_M.gguf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "hackasandbox:scope",
+          "value": "external defensive qualification only; not shipped, not execution authority"
+        }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
       "name": "Qwen2.5-Coder-0.5B-Instruct-GGUF",
       "version": "56c037aa51c4d689c272c21ea2a8b9c13341e8b2",
       "bom-ref": "qualification-artifact:qwen25-coder-05b",
@@ -10956,6 +11014,38 @@
         {
           "type": "distribution",
           "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/56c037aa51c4d689c272c21ea2a8b9c13341e8b2/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "hackasandbox:scope",
+          "value": "external defensive qualification only; not shipped, not execution authority"
+        }
+      ]
+    },
+    {
+      "type": "machine-learning-model",
+      "name": "Qwen2.5-Coder-7B-Instruct-GGUF",
+      "version": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+      "bom-ref": "qualification-artifact:qwen25-coder-7b",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf"
         }
       ],
       "properties": [
@@ -11636,14 +11726,14 @@
     {
       "ref": "pkg:npm/hackasandbox-sovereign-os@5.0.0-rc.1",
       "dependsOn": [
-        "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+        "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
         "action:actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "action:actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
         "action:actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
-        "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+        "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         "action:actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf",
         "ci-image:postgres:16",
-        "pkg:npm/%40base-ui/react@1.7.0",
+        "pkg:npm/%40base-ui/react@1.10.0",
         "pkg:npm/%40cloudflare/vite-plugin@1.37.1",
         "pkg:npm/%40cloudflare/workers-types@4.20260515.1",
         "pkg:npm/%40hookform/resolvers@5.7.1",
@@ -11696,7 +11786,9 @@
         "pkg:npm/zod@4.6.6",
         "qualification-artifact:SmolLM2-135M-Instruct-GGUF",
         "qualification-artifact:llama.cpp",
+        "qualification-artifact:mistral-7b-v03",
         "qualification-artifact:qwen25-coder-05b",
+        "qualification-artifact:qwen25-coder-7b",
         "qualification-worker:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
         "source:docs/schema/bom-1.5.schema.json",
         "source:docs/schema/jsf-0.82.schema.json",
@@ -11723,7 +11815,7 @@
       ]
     },
     {
-      "ref": "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+      "ref": "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
       "dependsOn": []
     },
     {
@@ -11739,7 +11831,7 @@
       "dependsOn": []
     },
     {
-      "ref": "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+      "ref": "action:actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
       "dependsOn": []
     },
     {
@@ -11904,10 +11996,10 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40base-ui/react@1.7.0",
+      "ref": "pkg:npm/%40base-ui/react@1.10.0",
       "dependsOn": [
         "pkg:npm/%40babel/runtime@7.29.7",
-        "pkg:npm/%40base-ui/utils@0.3.2",
+        "pkg:npm/%40base-ui/utils@0.6.0",
         "pkg:npm/%40date-fns/tz@1.5.0",
         "pkg:npm/%40floating-ui/react-dom@2.1.9",
         "pkg:npm/%40floating-ui/utils@0.2.12",
@@ -11915,19 +12007,19 @@
         "pkg:npm/date-fns@4.4.0",
         "pkg:npm/react-dom@19.2.9",
         "pkg:npm/react@19.2.9",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
-      "ref": "pkg:npm/%40base-ui/utils@0.3.2",
+      "ref": "pkg:npm/%40base-ui/utils@0.6.0",
       "dependsOn": [
         "pkg:npm/%40babel/runtime@7.29.7",
         "pkg:npm/%40floating-ui/utils@0.2.12",
         "pkg:npm/%40types/react@19.2.14",
         "pkg:npm/react-dom@19.2.9",
         "pkg:npm/react@19.2.9",
-        "pkg:npm/reselect@5.2.0",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/reselect@5.4.0",
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
@@ -16438,7 +16530,7 @@
         "pkg:npm/%40types/use-sync-external-store@0.0.6",
         "pkg:npm/react@19.2.9",
         "pkg:npm/redux@5.0.1",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
@@ -16552,6 +16644,10 @@
     },
     {
       "ref": "pkg:npm/reselect@5.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/reselect@5.4.0",
       "dependsOn": []
     },
     {
@@ -17208,6 +17304,12 @@
       ]
     },
     {
+      "ref": "pkg:npm/use-sync-external-store@1.7.0",
+      "dependsOn": [
+        "pkg:npm/react@19.2.9"
+      ]
+    },
+    {
       "ref": "pkg:npm/vaul@1.1.2",
       "dependsOn": [
         "pkg:npm/%40radix-ui/react-dialog@1.1.23",
@@ -17485,7 +17587,15 @@
       "dependsOn": []
     },
     {
+      "ref": "qualification-artifact:mistral-7b-v03",
+      "dependsOn": []
+    },
+    {
       "ref": "qualification-artifact:qwen25-coder-05b",
+      "dependsOn": []
+    },
+    {
+      "ref": "qualification-artifact:qwen25-coder-7b",
       "dependsOn": []
     },
     {

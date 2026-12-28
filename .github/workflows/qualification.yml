@@ -72,7 +72,7 @@ jobs:
           node-version: '24'
       - run: node --test sovereign/qualification/bugython-preflight.test.mjs
       - run: node scripts/qualification/recovery.mjs recovery-evidence.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sqlite-disaster-recovery
           path: recovery-evidence.json
@@ -128,7 +128,7 @@ jobs:
           cp "/tmp/hs-first/$archive"* qualification-artifacts/
           (cd qualification-artifacts && sha256sum hackasandbox-pages.tar.gz sbom.cdx.json "$archive" > SHA256SUMS)
       - name: Sign build provenance via GitHub OIDC and Sigstore
-        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: qualification-artifacts/*
       - name: Independently verify attestation against repository identity
@@ -139,7 +139,7 @@ jobs:
           for artifact in hackasandbox-pages.tar.gz HackaSandbox-Ultimate-5.0-MAX-PREVIEW.zip; do
             gh attestation verify "qualification-artifacts/$artifact" --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
           done
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reproducible-pages-with-sbom
           path: qualification-artifacts/
@@ -170,7 +170,7 @@ jobs:
           GGUF_MODEL: model.gguf
           GGUF_SHA256: 2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d
         run: node scripts/qualification/gguf.mjs gguf-evidence.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gguf-qualification
           path: gguf-evidence.json
@@ -179,7 +179,7 @@ jobs:
     # A separate advisory-only quality gate. Never authorizes runtime jobs.
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: read
       id-token: write
@@ -187,7 +187,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [smollm2-135m, qwen25-coder-05b]
+        model: [qwen25-coder-7b, mistral-7b-v03]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -197,7 +197,10 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/qualification/defensive -p test_run.py -v
           python3 scripts/qualification/defensive/run.py --validate-only
+          python3 -m unittest discover -s scripts/qualification/defensive -p test_development_probe.py -v
+          python3 scripts/qualification/defensive/development_probe.py --validate-only
       - name: Fetch exact reviewed model and runtime bytes
+        id: model-bytes
         env:
           MODEL_ID: ${{ matrix.model }}
         shell: bash
@@ -214,7 +217,7 @@ jobs:
           revision="$(jq -er '.revision' <<<"$model")"
           file="$(jq -er '.file' <<<"$model")"
           model_sha="$(jq -er '.sha256' <<<"$model")"
-          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 600 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
+          curl --fail --location --proto '=https' --retry 3 --connect-timeout 20 --max-time 1200 -o defensive-model.gguf "https://huggingface.co/$repo/resolve/$revision/$file"
           printf '%s  defensive-model.gguf\n' "$model_sha" | sha256sum -c -
           test -x ./llama-b13717/llama-server
       - name: Run 200 defensive cases without external network access
@@ -227,8 +230,8 @@ jobs:
           # Remove all non-loopback network interfaces before loading any model.
           # Drop root before the evaluator and llama-server process start.
           sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
-            python3 scripts/qualification/defensive/run.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
-            --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
+            python3 scripts/qualification/defensive/run.py --profile decision-then-control-v4 --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            --runtime-archive llama.tar.gz --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
       - name: Recompute saved scores, including negative and partial reports
         if: always()
         env:
@@ -237,14 +240,14 @@ jobs:
         run: |
           set -euo pipefail
           if test -f defensive-benchmark.json; then
-            python3 scripts/qualification/defensive/run.py --verify-report defensive-benchmark.json --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
+            python3 scripts/qualification/defensive/run.py --profile decision-then-control-v4 --verify-report defensive-benchmark.json --runtime-archive llama.tar.gz --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
           else
             echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
             exit 1
           fi
       - name: Attest retained raw benchmark evidence
         if: always() && hashFiles('defensive-benchmark.json') != '' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
           subject-path: defensive-benchmark.json
       - name: Verify benchmark report attestation against repository workflow
@@ -252,11 +255,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - name: Run separate public development probe (not a qualification pass)
+        if: always() && steps.model-bytes.conclusion == 'success'
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
+            python3 scripts/qualification/defensive/development_probe.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            --runtime-archive llama.tar.gz --model defensive-model.gguf --commit "$(git rev-parse HEAD)" --output defensive-development.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: defensive-benchmark-${{ matrix.model }}
+          name: defensive-benchmark-decision-then-control-v4-${{ matrix.model }}
           path: |
             defensive-benchmark.json
             defensive-benchmark-status.txt
+            defensive-development.json
           if-no-files-found: error

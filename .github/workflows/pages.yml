@@ -33,7 +33,7 @@ jobs:
       - run: node --test sovereign/qualification/bugython-read.test.mjs sovereign/qualification/bugython-rc22.test.mjs
       - run: node scripts/test-evidence.mjs --check
       - run: node scripts/sbom.mjs --check
-      - run: node scripts/bench.mjs --tasks 100
+      - run: node --test sovereign/qualification/benchmark.test.mjs && node scripts/bench.mjs --tasks 200
       - run: node_modules/.bin/tsc --noEmit
       - run: node_modules/.bin/eslint sovereign --max-warnings 0
       - run: npm run lint
