@@ -408,26 +408,26 @@
     {
       "type": "library",
       "name": "@base-ui/react",
-      "version": "1.7.0",
-      "bom-ref": "pkg:npm/%40base-ui/react@1.7.0",
-      "purl": "pkg:npm/%40base-ui/react@1.7.0",
+      "version": "1.10.0",
+      "bom-ref": "pkg:npm/%40base-ui/react@1.10.0",
+      "purl": "pkg:npm/%40base-ui/react@1.10.0",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8fef108d7e380b7da3ad70ffab21001a916bef4151a462f6098eb599077d9c13d637bdfb08ad31c43d5c789d39e6b5b846d76f1434f57bba2dcdd95fc6fb18ba"
+          "content": "d90f5df2825cf242e8b1710da50ac492710a5aadb50919ff3b0f483d1d497825abc9902c7b79a77f32e7288847e2a6de3d27a77c53fcad4b921bc9610a49c106"
         }
       ]
     },
     {
       "type": "library",
       "name": "@base-ui/utils",
-      "version": "0.3.2",
-      "bom-ref": "pkg:npm/%40base-ui/utils@0.3.2",
-      "purl": "pkg:npm/%40base-ui/utils@0.3.2",
+      "version": "0.6.0",
+      "bom-ref": "pkg:npm/%40base-ui/utils@0.6.0",
+      "purl": "pkg:npm/%40base-ui/utils@0.6.0",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a16cb56aafc8d869988e99783e11008737e517c54f18a8197aad310164db7c3e4a056cb170dd193f6f961d2526ff967a9553010cb45e2dca17c1262845cff335"
+          "content": "ccb9a9b2fdeca3f50583d03008558a50729017096d928b5aa332257ce6204aa9722304f268cc078a3a5c2d989c5dcbb18b3e61c5e7885410382068e8450fef85"
         }
       ]
     },
@@ -9351,6 +9351,19 @@
     },
     {
       "type": "library",
+      "name": "reselect",
+      "version": "5.4.0",
+      "bom-ref": "pkg:npm/reselect@5.4.0",
+      "purl": "pkg:npm/reselect@5.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "72d3109249d790910d241b21b7214f43ae3dfe271f5b603074f239c8a3d46915de0a08e6d1af9349f56ff8a0a29f906bbcca7a8f9f150a77d4e200d788511011"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "resolve-from",
       "version": "4.0.0",
       "bom-ref": "pkg:npm/resolve-from@4.0.0",
@@ -10490,6 +10503,19 @@
         {
           "alg": "SHA-512",
           "content": "3e9e864b018ffcdacf22bc551402243907b2c3c9457a73878a34169144eb0efac5e002eaca53f60bf28291e4bd76950cdcabd84508676b9bedec82fde7e650f7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "bom-ref": "pkg:npm/use-sync-external-store@1.7.0",
+      "purl": "pkg:npm/use-sync-external-store@1.7.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e8bf847a280731085d6883cd20550ac1f5894b058543c8096c9d832ceb39b0321e813c11f5f471be7337b9c8872a3219845cfe280bf67a6856311bc398c718f0"
         }
       ]
     },
@@ -11643,7 +11669,7 @@
         "action:actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
         "action:actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf",
         "ci-image:postgres:16",
-        "pkg:npm/%40base-ui/react@1.7.0",
+        "pkg:npm/%40base-ui/react@1.10.0",
         "pkg:npm/%40cloudflare/vite-plugin@1.37.1",
         "pkg:npm/%40cloudflare/workers-types@4.20260515.1",
         "pkg:npm/%40hookform/resolvers@5.7.1",
@@ -11904,10 +11930,10 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40base-ui/react@1.7.0",
+      "ref": "pkg:npm/%40base-ui/react@1.10.0",
       "dependsOn": [
         "pkg:npm/%40babel/runtime@7.29.7",
-        "pkg:npm/%40base-ui/utils@0.3.2",
+        "pkg:npm/%40base-ui/utils@0.6.0",
         "pkg:npm/%40date-fns/tz@1.5.0",
         "pkg:npm/%40floating-ui/react-dom@2.1.9",
         "pkg:npm/%40floating-ui/utils@0.2.12",
@@ -11915,19 +11941,19 @@
         "pkg:npm/date-fns@4.4.0",
         "pkg:npm/react-dom@19.2.9",
         "pkg:npm/react@19.2.9",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
-      "ref": "pkg:npm/%40base-ui/utils@0.3.2",
+      "ref": "pkg:npm/%40base-ui/utils@0.6.0",
       "dependsOn": [
         "pkg:npm/%40babel/runtime@7.29.7",
         "pkg:npm/%40floating-ui/utils@0.2.12",
         "pkg:npm/%40types/react@19.2.14",
         "pkg:npm/react-dom@19.2.9",
         "pkg:npm/react@19.2.9",
-        "pkg:npm/reselect@5.2.0",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/reselect@5.4.0",
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
@@ -16438,7 +16464,7 @@
         "pkg:npm/%40types/use-sync-external-store@0.0.6",
         "pkg:npm/react@19.2.9",
         "pkg:npm/redux@5.0.1",
-        "pkg:npm/use-sync-external-store@1.6.0"
+        "pkg:npm/use-sync-external-store@1.7.0"
       ]
     },
     {
@@ -16552,6 +16578,10 @@
     },
     {
       "ref": "pkg:npm/reselect@5.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/reselect@5.4.0",
       "dependsOn": []
     },
     {
@@ -17203,6 +17233,12 @@
     },
     {
       "ref": "pkg:npm/use-sync-external-store@1.6.0",
+      "dependsOn": [
+        "pkg:npm/react@19.2.9"
+      ]
+    },
+    {
+      "ref": "pkg:npm/use-sync-external-store@1.7.0",
       "dependsOn": [
         "pkg:npm/react@19.2.9"
       ]
