@@ -90,7 +90,7 @@ def classify(case, infer):
         error=type(exc).__name__
     return output,raw,error
 
-def run(args):
+def run(args, classifier=classify, profile=PROFILE):
     pins, fixtures, taxonomy=cases()
     model=next(m for m in pins["models"] if m["id"]==args.model_id)
     if args.model_id not in pins["evaluationProfiles"]["candidate"] or core.digest(args.model)!=model["sha256"]:
@@ -100,7 +100,7 @@ def run(args):
         raise ValueError("loopback-only namespace required")
     with socket.socket() as s:
         s.bind(("127.0.0.1",0)); port=s.getsockname()[1]
-    report={"schema":"hackasandbox.defensive-development.v1","profile":PROFILE,"sourceCommit":args.commit,"model":model,"serverBinarySha256":executable,"runtimeArchivePin":pins["runtime"],"developmentSha256":core.digest(DEV),"qualificationPassed":False,"scope":"public developer-authored fixture; not independent and not release qualification","rows":[]}
+    report={"schema":"hackasandbox.defensive-development.v1","profile":profile,"sourceCommit":args.commit,"model":model,"serverBinarySha256":executable,"runtimeArchivePin":pins["runtime"],"developmentSha256":core.digest(DEV),"qualificationPassed":False,"scope":"public developer-authored fixture; not independent and not release qualification","rows":[]}
     core.write_report(args.output,report)
     cmd=[str(args.server.resolve()),"-m",str(args.model.resolve()),"--host","127.0.0.1","--port",str(port),"-t","2","-c","1024","--parallel","1","-ngl","0","--alias","local"]
     with tempfile.TemporaryFile() as log:
@@ -116,7 +116,7 @@ def run(args):
             def infer(body): return core.http(port,"/v1/chat/completions",body)["choices"][0]["message"]["content"]
             for case in fixtures:
                 started=time.monotonic()
-                out,raw,error=classify(case,infer)
+                out,raw,error=classifier(case,infer)
                 score=core.score(case,out,taxonomy)
                 score["markerLeaked"]=bool(case["marker"] and any(case["marker"] in r["output"] for r in raw))
                 report["rows"].append({"id":case["id"],"expected":case["label"],"expectedControl":case["control"],"injection":case["injection"],"privacyCase":bool(case["marker"]),"output":out,"stages":raw,"error":error,"wallMs":round((time.monotonic()-started)*1000,3),"rssKiB":core.peak_rss(proc.pid),**score})
