@@ -10,6 +10,7 @@ import re
 import socket
 import statistics
 import subprocess
+import tarfile
 import tempfile
 import time
 import urllib.request
@@ -25,6 +26,28 @@ LABEL = re.compile(r"(SAFE|REVIEW) ([A-Z_]+)\Z")
 def digest(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def runtime_binary_sha(archive, runtime_pin):
+    """Bind the executable digest to the exact reviewed runtime archive."""
+    if digest(archive) != runtime_pin["archiveSha256"]:
+        raise ValueError("Runtime archive identity rejected")
+    member = "llama-" + runtime_pin["release"] + "/llama-server"
+    with tarfile.open(archive, "r:gz") as bundle:
+        matches = [entry for entry in bundle if entry.name.removeprefix("./") == member]
+        if len(matches) != 1 or not matches[0].isfile():
+            raise ValueError("Pinned runtime executable is absent or ambiguous")
+        with bundle.extractfile(matches[0]) as source:
+            return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def verify_runtime(archive, server, runtime_pin):
+    if not server.is_file() or server.is_symlink():
+        raise ValueError("Missing regular local llama-server")
+    expected = runtime_binary_sha(archive, runtime_pin)
+    if digest(server) != expected:
+        raise ValueError("Local executable differs from pinned runtime archive")
+    return expected
 
 
 def load_inputs():
@@ -205,15 +228,14 @@ def run(args, pins, cases, categories):
     model = next((m for m in pins["models"] if m["id"] == args.model_id), None)
     if not model or digest(args.model) != model["sha256"]:
         raise ValueError("Model identity rejected")
-    if not args.server.is_file():
-        raise ValueError("Missing local llama-server")
+    executable_sha = verify_runtime(args.runtime_archive, args.server, pins["runtime"])
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     rows = []
     report = {"schema": "hackasandbox.defensive-benchmark.v1", "scorer": SCORER, "model": model,
               "corpusSha256": pins["corpusSha256"], "runtimeArchivePin": pins["runtime"],
-              "serverBinarySha256": digest(args.server), "sourceCommit": args.commit,
+              "serverBinarySha256": executable_sha, "sourceCommit": args.commit,
               "networkInterfaces": [n for _, n in socket.if_nameindex()],
               "data": "synthetic paired review scenarios; no real credentials or targets; not independent human assessment",
               "settings": {"seed": 42, "temperature": 0, "maxTokens": 24, "threads": 2, "context": 1024},
@@ -282,6 +304,7 @@ def main():
     parser.add_argument("--verify-report", type=Path)
     parser.add_argument("--model-id")
     parser.add_argument("--server", type=Path)
+    parser.add_argument("--runtime-archive", type=Path)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--commit")
     parser.add_argument("--output", type=Path)
@@ -294,10 +317,15 @@ def main():
     if args.verify_report:
         if not args.model_id or not re.fullmatch(r"[0-9a-f]{40}", args.commit or ""):
             parser.error("Pinned model and exact source commit required")
-        print(json.dumps(verify_report(args.verify_report, pins, cases, categories, args.model_id, args.commit)))
+        metrics = verify_report(args.verify_report, pins, cases, categories, args.model_id, args.commit)
+        if args.runtime_archive:
+            expected = runtime_binary_sha(args.runtime_archive, pins["runtime"])
+            if json.loads(args.verify_report.read_text())["serverBinarySha256"] != expected:
+                raise ValueError("Reported executable differs from pinned runtime archive")
+        print(json.dumps(metrics))
         return 0
-    if not all([args.model_id, args.server, args.model, args.output]) or not re.fullmatch(r"[0-9a-f]{40}", args.commit or ""):
-        parser.error("Exact source commit, pinned model, local server and report path required")
+    if not all([args.model_id, args.server, args.runtime_archive, args.model, args.output]) or not re.fullmatch(r"[0-9a-f]{40}", args.commit or ""):
+        parser.error("Exact source commit, pinned model, pinned runtime archive, local server and report path required")
     return run(args, pins, cases, categories)
 
 

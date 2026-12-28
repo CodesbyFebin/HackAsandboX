@@ -29,7 +29,13 @@ process and never interprets model outputs as instructions. Every report is
 bound to the exact Git source commit and records all attempted rows, raw
 synthetic outputs, errors, wall latency and Linux process peak RSS. It preserves
 partial and negative results, and a separate verification step recomputes
-all case scores and aggregate checks from the frozen corpus.
+all case scores and aggregate checks from the frozen corpus. RC38 additionally
+requires the exact runtime archive for inference and compares the local
+llama-server executable SHA-256 to the archive member before process launch.
+Hosted report verification also checks the recorded executable digest against
+that pinned archive. This does not independently authenticate the host or
+its shared libraries; retain trusted workflow provenance. Older report-only
+verification remains available for historical score consistency checks.
 
 Local tooling checks (no model inference):
 

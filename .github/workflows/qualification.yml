@@ -228,7 +228,7 @@ jobs:
           # Drop root before the evaluator and llama-server process start.
           sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
             python3 scripts/qualification/defensive/run.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
-            --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
+            --runtime-archive llama.tar.gz --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
       - name: Recompute saved scores, including negative and partial reports
         if: always()
         env:
@@ -237,7 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           if test -f defensive-benchmark.json; then
-            python3 scripts/qualification/defensive/run.py --verify-report defensive-benchmark.json --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
+            python3 scripts/qualification/defensive/run.py --verify-report defensive-benchmark.json --runtime-archive llama.tar.gz --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
           else
             echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
             exit 1
