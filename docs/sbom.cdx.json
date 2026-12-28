@@ -32,13 +32,13 @@
     {
       "type": "application",
       "name": "actions/attest-build-provenance",
-      "version": "43d14bc2b83dec42d39ecae14e916627a18bb661",
-      "bom-ref": "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+      "version": "977bb373ede98d70efdf65b84cb5f73e068dcc2a",
+      "bom-ref": "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
       "scope": "optional",
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/actions/attest-build-provenance/tree/43d14bc2b83dec42d39ecae14e916627a18bb661"
+          "url": "https://github.com/actions/attest-build-provenance/tree/977bb373ede98d70efdf65b84cb5f73e068dcc2a"
         }
       ]
     },
@@ -11636,7 +11636,7 @@
     {
       "ref": "pkg:npm/hackasandbox-sovereign-os@5.0.0-rc.1",
       "dependsOn": [
-        "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+        "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
         "action:actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "action:actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
         "action:actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
@@ -11723,7 +11723,7 @@
       ]
     },
     {
-      "ref": "action:actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661",
+      "ref": "action:actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a",
       "dependsOn": []
     },
     {
