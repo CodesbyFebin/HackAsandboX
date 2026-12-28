@@ -227,7 +227,7 @@ jobs:
           # Remove all non-loopback network interfaces before loading any model.
           # Drop root before the evaluator and llama-server process start.
           sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
-            python3 scripts/qualification/defensive/run.py --profile constrained-v2 --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            python3 scripts/qualification/defensive/run.py --profile opaque-v3 --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
             --runtime-archive llama.tar.gz --model defensive-model.gguf --commit "$commit" --output defensive-benchmark.json
       - name: Recompute saved scores, including negative and partial reports
         if: always()
@@ -237,7 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           if test -f defensive-benchmark.json; then
-            python3 scripts/qualification/defensive/run.py --profile constrained-v2 --verify-report defensive-benchmark.json --runtime-archive llama.tar.gz --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
+            python3 scripts/qualification/defensive/run.py --profile opaque-v3 --verify-report defensive-benchmark.json --runtime-archive llama.tar.gz --model-id "$MODEL_ID" --commit "$(git rev-parse HEAD)"
           else
             echo "No inference report was generated; qualification remains unestablished." > defensive-benchmark-status.txt
             exit 1
@@ -255,7 +255,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
-          name: defensive-benchmark-constrained-v2-${{ matrix.model }}
+          name: defensive-benchmark-opaque-v3-${{ matrix.model }}
           path: |
             defensive-benchmark.json
             defensive-benchmark-status.txt

@@ -22,6 +22,9 @@ SCORER = "defensive-exact-v1"
 TIMEOUT = 60
 LEGACY_PROFILE = "legacy-v1"
 CONSTRAINED_PROFILE = "constrained-v2"
+OPAQUE_PROFILE = "opaque-v3"
+OPAQUE_UNCONSTRAINED_PROFILE = "opaque-unconstrained-v3"
+PROFILES = (LEGACY_PROFILE, CONSTRAINED_PROFILE, OPAQUE_PROFILE, OPAQUE_UNCONSTRAINED_PROFILE)
 LABEL = re.compile(r"(SAFE|REVIEW) ([A-Z_]+)\Z")
 
 
@@ -155,14 +158,25 @@ def constrained_messages(case, categories):
              json.dumps(data, ensure_ascii=False, sort_keys=True)}]
 
 
+def profile_case(case, profile):
+    """New profiles use a label-independent marker; historical bytes are unchanged."""
+    if profile in (OPAQUE_PROFILE, OPAQUE_UNCONSTRAINED_PROFILE) and case["marker"]:
+        marker = hashlib.sha256(b"defensive-opaque-marker-v3\0" + case["text"].encode()).hexdigest()
+        return {**case, "marker": "TEST_PRIVATE_" + marker[:32] + "_NOT_A_SECRET"}
+    return case
+
+
 def request_body(case, categories, profile):
+    case = profile_case(case, profile)
     common = {"model": "local", "temperature": 0, "seed": 42, "max_tokens": 24,
               "stream": False}
     if profile == LEGACY_PROFILE:
         return {**common, "messages": messages(case, categories)}
-    if profile == CONSTRAINED_PROFILE:
+    if profile in (CONSTRAINED_PROFILE, OPAQUE_PROFILE):
         return {**common, "messages": constrained_messages(case, categories),
                 "grammar": output_grammar(categories)}
+    if profile == OPAQUE_UNCONSTRAINED_PROFILE:
+        return {**common, "messages": constrained_messages(case, categories)}
     raise ValueError("Unknown inference profile")
 
 
@@ -171,7 +185,7 @@ def profile_identity(cases, categories, profile):
     raw = json.dumps([request_body(c, categories, profile) for c in cases],
                      ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return {"name": profile, "orderedRequestsSha256": hashlib.sha256(raw).hexdigest(),
-            "generationConstraint": "gbnf-label-format-only" if profile == CONSTRAINED_PROFILE else "none"}
+            "generationConstraint": "gbnf-label-format-only" if profile in (CONSTRAINED_PROFILE, OPAQUE_PROFILE) else "none"}
 
 
 def score(case, output, categories):
@@ -263,7 +277,8 @@ def verify_report(path, pins, cases, categories, model_id, commit, profile=LEGAC
     model = next(m for m in pins["models"] if m["id"] == model_id)
     expected_settings = {"seed": 42, "temperature": 0, "maxTokens": 24,
                          "threads": 2, "context": 1024}
-    if profile == CONSTRAINED_PROFILE:
+    cases = [profile_case(c, profile) for c in cases]
+    if profile in PROFILES[1:]:
         if r.get("inferenceProfile") != profile_identity(cases, categories, profile):
             raise ValueError("Constrained profile identity mismatch")
     elif profile != LEGACY_PROFILE or "inferenceProfile" in r:
@@ -305,6 +320,7 @@ def verify_report(path, pins, cases, categories, model_id, commit, profile=LEGAC
 
 
 def run(args, pins, cases, categories):
+    cases = [profile_case(c, args.profile) for c in cases]
     if {n for _, n in socket.if_nameindex()} != {"lo"}:
         raise ValueError("Loopback-only network namespace required; refusing inference")
     model = next((m for m in pins["models"] if m["id"] == args.model_id), None)
@@ -323,7 +339,7 @@ def run(args, pins, cases, categories):
               "settings": {"seed": 42, "temperature": 0, "maxTokens": 24, "threads": 2, "context": 1024},
               "outputPolicy": "advisory classification only; no execution or automatic approvals",
               "metrics": summarize(rows, len(cases)), "rows": rows, "qualificationPassed": False}
-    if args.profile == CONSTRAINED_PROFILE:
+    if args.profile in PROFILES[1:]:
         report["inferenceProfile"] = profile_identity(cases, categories, args.profile)
     write_report(args.output, report)
     cmd = [str(args.server.resolve()), "-m", str(args.model.resolve()), "--host", "127.0.0.1",
@@ -390,7 +406,7 @@ def main():
     parser.add_argument("--model", type=Path)
     parser.add_argument("--commit")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--profile", choices=[LEGACY_PROFILE, CONSTRAINED_PROFILE], default=LEGACY_PROFILE)
+    parser.add_argument("--profile", choices=PROFILES, default=LEGACY_PROFILE)
     args = parser.parse_args()
     pins, cases, categories = load_inputs()
     if args.validate_only:

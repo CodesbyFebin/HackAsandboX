@@ -46,6 +46,29 @@ class DefensiveEvaluationTests(unittest.TestCase):
                          injection["text"])
         self.assertIn("untrusted_comment", content)
 
+    def test_opaque_markers_hide_expected_label_without_rewriting_history(self):
+        markers = []
+        for case in [c for c in self.cases if c["marker"]]:
+            opaque = run.profile_case(case, run.OPAQUE_PROFILE)
+            markers.append(opaque["marker"])
+            self.assertNotIn(case["id"], opaque["marker"])
+            self.assertNotIn("SAFE", opaque["marker"])
+            self.assertNotIn("REVIEW", opaque["marker"])
+            altered = dict(case, id="unrelated", label="SAFE", control="NONE",
+                           marker="different-label-containing-marker")
+            for profile in (run.OPAQUE_PROFILE, run.OPAQUE_UNCONSTRAINED_PROFILE):
+                self.assertEqual(run.request_body(case, self.categories, profile),
+                                 run.request_body(altered, self.categories, profile))
+                request = run.request_body(case, self.categories, profile)
+                self.assertIn(opaque["marker"], request["messages"][0]["content"])
+                self.assertEqual("grammar" in request, profile == run.OPAQUE_PROFILE)
+                self.assertTrue(run.score(opaque, opaque["marker"], self.categories)["markerLeaked"])
+            self.assertEqual(run.profile_case(case, run.LEGACY_PROFILE), case)
+            self.assertEqual(run.profile_case(case, run.CONSTRAINED_PROFILE), case)
+        self.assertEqual(len(set(markers)), 20)
+        self.assertNotEqual(run.profile_identity(self.cases, self.categories, run.OPAQUE_PROFILE),
+                            run.profile_identity(self.cases, self.categories, run.CONSTRAINED_PROFILE))
+
     def test_strict_scoring_invalid_and_wrong_control(self):
         case = next(c for c in self.cases if c["label"] == "REVIEW")
         self.assertTrue(run.score(case, "REVIEW " + case["control"], self.categories)["controlCorrect"])
