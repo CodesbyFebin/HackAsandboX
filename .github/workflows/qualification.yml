@@ -197,7 +197,10 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/qualification/defensive -p test_run.py -v
           python3 scripts/qualification/defensive/run.py --validate-only
+          python3 -m unittest discover -s scripts/qualification/defensive -p test_development_probe.py -v
+          python3 scripts/qualification/defensive/development_probe.py --validate-only
       - name: Fetch exact reviewed model and runtime bytes
+        id: model-bytes
         env:
           MODEL_ID: ${{ matrix.model }}
         shell: bash
@@ -252,6 +255,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh attestation verify defensive-benchmark.json --repo "${{ github.repository }}" --signer-workflow "${{ github.repository }}/.github/workflows/qualification.yml"
+      - name: Run separate public development probe (not a qualification pass)
+        if: always() && steps.model-bytes.conclusion == 'success'
+        env:
+          MODEL_ID: ${{ matrix.model }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -c 'ip link set lo up; exec runuser -u "$SUDO_USER" -- "$@"' _ \
+            python3 scripts/qualification/defensive/development_probe.py --model-id "$MODEL_ID" --server ./llama-b13717/llama-server \
+            --runtime-archive llama.tar.gz --model defensive-model.gguf --commit "$(git rev-parse HEAD)" --output defensive-development.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -259,4 +272,5 @@ jobs:
           path: |
             defensive-benchmark.json
             defensive-benchmark-status.txt
+            defensive-development.json
           if-no-files-found: error
