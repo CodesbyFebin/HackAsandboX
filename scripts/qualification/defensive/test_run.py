@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import tempfile
+import tarfile
 import unittest
 import run
 
@@ -84,6 +85,23 @@ class DefensiveEvaluationTests(unittest.TestCase):
             run.write_report(path, report)
             with self.assertRaises(ValueError):
                 run.verify_report(path, self.pins, self.cases, self.categories, model["id"], commit)
+
+    def test_runtime_archive_and_executable_binding(self):
+        # Inert bytes exercise integrity plumbing only; no inference is simulated.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            binary = root / "llama-server"
+            binary.write_bytes(b"inert integrity fixture")
+            archive = root / "runtime.tar.gz"
+            with tarfile.open(archive, "w:gz") as bundle:
+                bundle.add(binary, arcname="llama-bfixture/llama-server")
+            pin = {"release":"bfixture", "archiveSha256":run.digest(archive)}
+            self.assertEqual(run.verify_runtime(archive, binary, pin), run.digest(binary))
+            binary.write_bytes(b"changed fixture")
+            with self.assertRaisesRegex(ValueError, "executable differs"):
+                run.verify_runtime(archive, binary, pin)
+            with self.assertRaisesRegex(ValueError, "archive identity"):
+                run.runtime_binary_sha(archive, dict(pin, archiveSha256="0"*64))
 
     def test_model_identity_and_license_pins(self):
         self.assertEqual(len(self.pins["models"]), 2)
